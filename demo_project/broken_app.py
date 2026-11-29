@@ -1,6 +1,10 @@
 def calculate_total(price, quantity):
-    total = price * quantity
-    return total
+    return price * quantity
 
 
-print(calculate_total(100, 3))
+def main():
+    print(calculate_total(100, 2))
+
+
+if __name__ == "__main__":
+    main()

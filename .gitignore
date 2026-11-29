@@ -7,3 +7,5 @@ __pycache__/
 *.pyc
 logs/*
 !logs/.gitkeep
+demo_project/logs/
+logs/

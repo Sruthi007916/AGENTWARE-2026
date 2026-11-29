@@ -3,6 +3,7 @@ import json
 import os
 import re
 import difflib
+import time
 from pathlib import Path
 from datetime import datetime
 
@@ -11,11 +12,30 @@ try:
     from .bug_analyzer import analyze_bugs
     from .repair_engine import apply_repair
     from .sandbox_runner import run_in_sandbox
+    from .safety_manager import (
+        request_approval,
+        get_approval_status,
+        consume_approval,
+        reject_repair,
+        is_kill_switch_active,
+        record_history,
+    )
 except ImportError:
     from bug_detector import detect_bugs
     from bug_analyzer import analyze_bugs
     from repair_engine import apply_repair
     from sandbox_runner import run_in_sandbox
+    from safety_manager import (
+        request_approval,
+        get_approval_status,
+        consume_approval,
+        reject_repair,
+        is_kill_switch_active,
+        record_history,
+    )
+
+
+APPROVAL_TIMEOUT_SECONDS = 300
 
 
 def write_audit_log(project_path: Path, event: dict):
@@ -26,7 +46,7 @@ def write_audit_log(project_path: Path, event: dict):
     event["timestamp"] = datetime.now().isoformat()
 
     with log_file.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(event) + "\n")
+        file.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 
 def rollback_repairs(project_path: Path, repairs: list):
@@ -47,11 +67,6 @@ def rollback_repairs(project_path: Path, repairs: list):
 
 
 def assess_repair_risk(original_code: str, corrected_code: str) -> dict:
-    """
-    Estimate repair risk using source similarity and
-    preservation of existing functions and classes.
-    """
-
     original_symbols = set(
         re.findall(
             r"^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)|"
@@ -78,9 +93,7 @@ def assess_repair_risk(original_code: str, corrected_code: str) -> dict:
         name for pair in corrected_symbols for name in pair if name
     }
 
-    removed_symbols = sorted(
-        original_symbols - corrected_symbols
-    )
+    removed_symbols = sorted(original_symbols - corrected_symbols)
 
     similarity = difflib.SequenceMatcher(
         None,
@@ -118,6 +131,76 @@ def assess_repair_risk(original_code: str, corrected_code: str) -> dict:
     }
 
 
+def wait_for_human_approval(file_path: str, risk: dict) -> dict:
+    if is_kill_switch_active():
+        return {
+            "status": "blocked",
+            "message": "Emergency Kill Switch is active."
+        }
+
+    approval_request = request_approval(
+        file=file_path,
+        risk_score=risk["risk_score"],
+        risk_level=risk["risk_level"],
+        patch_preview=risk["patch_preview"]
+    )
+
+    if approval_request.get("status") != "pending":
+        return approval_request
+
+    print(f"Human approval required for: {file_path}")
+    print("Waiting for approval or rejection...")
+
+    deadline = time.monotonic() + APPROVAL_TIMEOUT_SECONDS
+
+    while time.monotonic() < deadline:
+        if is_kill_switch_active():
+            reject_repair()
+            return {
+                "status": "blocked",
+                "message": "Emergency Kill Switch stopped the repair."
+            }
+
+        approval = get_approval_status()
+        current_status = approval.get("status")
+
+        if current_status == "approved":
+            if consume_approval():
+                record_history(
+                    "approval_consumed",
+                    {"file": file_path}
+                )
+                return {
+                    "status": "approved",
+                    "message": "Human approval received."
+                }
+
+            return {
+                "status": "blocked",
+                "message": "Approval could not be consumed."
+            }
+
+        if current_status == "rejected":
+            return {
+                "status": "rejected",
+                "message": "Human rejected the proposed repair."
+            }
+
+        time.sleep(0.5)
+
+    reject_repair()
+
+    record_history(
+        "approval_timeout",
+        {"file": file_path}
+    )
+
+    return {
+        "status": "timeout",
+        "message": "Approval timed out. No repair was applied."
+    }
+
+
 def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
     root = Path(project_path).resolve()
 
@@ -131,6 +214,12 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
         return {
             "status": "error",
             "message": "max_attempts must be between 1 and 5."
+        }
+
+    if is_kill_switch_active():
+        return {
+            "status": "blocked",
+            "message": "Emergency Kill Switch is active."
         }
 
     for attempt in range(1, max_attempts + 1):
@@ -161,7 +250,6 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
         try:
             analysis_result = analyze_bugs(issues, str(root))
-
         except Exception as error:
             write_audit_log(root, {
                 "event": "gemini_analysis_failed",
@@ -195,6 +283,14 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
         risk_assessments = []
 
         for item in analyses:
+            if is_kill_switch_active():
+                rollback_repairs(root, applied_repairs)
+                return {
+                    "status": "blocked",
+                    "message": "Emergency Kill Switch activated.",
+                    "attempts": attempt
+                }
+
             if not isinstance(item, dict):
                 rollback_repairs(root, applied_repairs)
                 return {
@@ -243,7 +339,6 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
                 corrected_code = "\n".join(lines)
 
-            # Assess the proposed change before modifying the file.
             risk = assess_repair_risk(
                 original_code,
                 corrected_code
@@ -281,9 +376,10 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                 f"({risk['risk_score']}/100)"
             )
 
-            # Reject high-risk changes instead of applying them.
             if not risk["safe_to_apply"]:
                 rollback_repairs(root, applied_repairs)
+
+                record_history("repair_blocked_high_risk", risk_record)
 
                 return {
                     "status": "repair_rejected",
@@ -298,7 +394,33 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                     "attempts": attempt
                 }
 
-            print(f"Applying low-risk repair to {file_path}...")
+            # Human approval is mandatory before apply_repair().
+            approval = wait_for_human_approval(file_path, risk)
+
+            if approval.get("status") != "approved":
+                rollback_repairs(root, applied_repairs)
+
+                return {
+                    "status": "repair_rejected",
+                    "message": approval.get(
+                        "message",
+                        "Repair was not approved."
+                    ),
+                    "issues": issues,
+                    "analysis": analyses,
+                    "risk_assessments": risk_assessments,
+                    "patch_previews": patch_previews,
+                    "attempts": attempt
+                }
+
+            if is_kill_switch_active():
+                rollback_repairs(root, applied_repairs)
+                return {
+                    "status": "blocked",
+                    "message": "Emergency Kill Switch is active."
+                }
+
+            print(f"Approval received. Applying repair to {file_path}...")
 
             result = apply_repair(
                 str(root),
@@ -316,6 +438,11 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
             if result.get("status") != "success":
                 rollback_repairs(root, applied_repairs)
 
+                record_history("repair_application_failed", {
+                    "file": file_path,
+                    "result": result
+                })
+
                 return {
                     "status": "repair_rejected",
                     "message": result.get("message"),
@@ -327,10 +454,23 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
             applied_repairs.append(result)
 
+            record_history("repair_applied", {
+                "file": file_path,
+                "risk_score": risk["risk_score"],
+                "backup": result.get("backup")
+            })
+
         if not applied_repairs:
             return {
                 "status": "error",
                 "message": "No repairs were applied."
+            }
+
+        if is_kill_switch_active():
+            rollback_repairs(root, applied_repairs)
+            return {
+                "status": "blocked",
+                "message": "Emergency Kill Switch activated."
             }
 
         print("Repairs applied. Starting Docker validation...")
@@ -345,6 +485,10 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
         if sandbox_result.get("status") != "success":
             rollback_repairs(root, applied_repairs)
+
+            record_history("validation_failed_and_rolled_back", {
+                "sandbox": sandbox_result
+            })
 
             return {
                 "status": "validation_failed",
@@ -364,6 +508,11 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
         remaining_issues = detect_bugs(str(root))
 
         if not remaining_issues:
+            record_history("repair_completed", {
+                "attempt": attempt,
+                "repairs": applied_repairs
+            })
+
             return {
                 "status": "success",
                 "message": (

@@ -7,7 +7,15 @@ from pathlib import Path
 from flask import Flask, jsonify, render_template
 
 from agent.autonomous_controller import run_autofix
-
+from agent.safety_manager import (
+    approve_repair,
+    reject_repair,
+    get_approval_status,
+    activate_kill_switch,
+    deactivate_kill_switch,
+    is_kill_switch_active,
+    get_repair_history,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -55,7 +63,8 @@ def run_agent():
             state["result"] = result
             state["status"] = result.get("status", "completed")
             state["message"] = result.get(
-                "message", "Execution completed."
+                "message",
+                "Execution completed."
             )
 
     except Exception as error:
@@ -76,9 +85,16 @@ def dashboard():
 def start_repair():
     global worker
 
+    if is_kill_switch_active():
+        return jsonify({
+            "status": "blocked",
+            "message": "Emergency Kill Switch is active."
+        }), 423
+
     with state_lock:
-        if state["status"] == "running":
+        if worker is not None and worker.is_alive():
             return jsonify({
+                "status": "running",
                 "message": "A repair process is already running."
             }), 409
 
@@ -89,11 +105,12 @@ def start_repair():
         worker.start()
 
     return jsonify({
-        "message": "AutoFix AI started successfully."
+        "status": "started",
+        "message": "AutoFix AI started. Human approval is required before applying repairs."
     })
 
 
-@app.route("/status")
+@app.route("/status", methods=["GET"])
 def get_status():
     with state_lock:
         return jsonify({
@@ -102,6 +119,49 @@ def get_status():
             "logs": list(state["logs"]),
             "result": state["result"]
         })
+
+
+@app.route("/approval", methods=["GET"])
+def approval_status():
+    return jsonify(get_approval_status())
+
+
+@app.route("/approve", methods=["POST"])
+def approve():
+    result = approve_repair()
+    status_code = 200 if result["status"] == "approved" else 400
+    return jsonify(result), status_code
+
+
+@app.route("/reject", methods=["POST"])
+def reject():
+    result = reject_repair()
+    status_code = 200 if result["status"] == "rejected" else 400
+    return jsonify(result), status_code
+
+
+@app.route("/kill-switch", methods=["GET"])
+def kill_switch_status():
+    return jsonify({
+        "active": is_kill_switch_active()
+    })
+
+
+@app.route("/kill-switch/activate", methods=["POST"])
+def kill_switch_activate():
+    return jsonify(activate_kill_switch())
+
+
+@app.route("/kill-switch/deactivate", methods=["POST"])
+def kill_switch_deactivate():
+    return jsonify(deactivate_kill_switch())
+
+
+@app.route("/history", methods=["GET"])
+def repair_history():
+    return jsonify({
+        "history": get_repair_history()
+    })
 
 
 if __name__ == "__main__":
