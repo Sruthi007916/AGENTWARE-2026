@@ -1,4 +1,4 @@
-\# AutoFix AI — Autonomous Code Debugging and Recovery Agent
+﻿\# AutoFix AI â€” Autonomous Code Debugging and Recovery Agent
 
 
 
@@ -142,13 +142,13 @@ pip install -r requirements.txt
 
 
 
-Create a `.env` file in the project root:
+Copy the example environment file using: `Copy-Item .env.example .env`
 
 
 
 ```env
 
-GEMINI\_API\_KEY=your\_gemini\_api\_key
+GEMINI_API_KEY=your_gemini_api_key_here
 
 ```
 
@@ -250,33 +250,33 @@ Risk scoring is a heuristic, not a guarantee of semantic correctness. The curren
 
 AGENTWARE-2026/
 
-├── agent/
+â”œâ”€â”€ agent/
 
-├── app/
+â”œâ”€â”€ app/
 
-├── demo\_project/
+â”œâ”€â”€ demo\_project/
 
-├── demo\_project\_auto\_test/
+â”œâ”€â”€ demo\_project\_auto\_test/
 
-├── docs/
+â”œâ”€â”€ docs/
 
-├── sandbox/
+â”œâ”€â”€ sandbox/
 
-├── static/
+â”œâ”€â”€ static/
 
-├── templates/
+â”œâ”€â”€ templates/
 
-├── tests/
+â”œâ”€â”€ tests/
 
-├── tools/
+â”œâ”€â”€ tools/
 
-├── .gitignore
+â”œâ”€â”€ .gitignore
 
-├── LICENSE
+â”œâ”€â”€ LICENSE
 
-├── README.md
+â”œâ”€â”€ README.md
 
-└── requirements.txt
+â””â”€â”€ requirements.txt
 
 ```
 
@@ -290,7 +290,7 @@ The development test suite has passed locally. A dedicated repair fixture has al
 
 
 
-Official AGENTWARE Trap Pack results will be added after the official test pack is obtained and executed.
+The official Developer Workflow Trap Pack received an initial capability assessment. 0 of 3 cases were functionally tested because PR review, CI log analysis, and issue-based task execution are not yet supported. No pass is claimed. See [Trap Pack Results](tests/trap-pack/RESULTS.md) for the honest baseline assessment.
 
 
 
@@ -321,3 +321,5 @@ This project is licensed under the MIT License. See \[LICENSE](LICENSE).
 
 
 GitHub: https://github.com/Sruthi007916/AGENTWARE-2026
+
+
