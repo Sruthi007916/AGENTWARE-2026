@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoFix AI | AGENTWARE 2026</title>
+
+    <style>
+        :root {
+            --bg: #080e19;
+            --panel: #111c2d;
+            --panel2: #17253a;
+            --border: #263951;
+            --text: #e8f0fa;
+            --muted: #91a4bc;
+            --teal: #2dd4bf;
+            --green: #4ade80;
+            --red: #fb7185;
+            --yellow: #fbbf24;
+            --blue: #60a5fa;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+        }
+
+        header {
+            padding: 24px 5%;
+            border-bottom: 1px solid var(--border);
+            background: #0c1626;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .brand span {
+            color: var(--teal);
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 3px;
+            margin-top: 5px;
+        }
+
+        .hackathon {
+            color: var(--teal);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        main {
+            max-width: 1450px;
+            margin: auto;
+            padding: 35px 5%;
+        }
+
+        .hero {
+            margin-bottom: 30px;
+        }
+
+        .hero h1 {
+            font-size: clamp(26px, 4vw, 38px);
+            margin-bottom: 9px;
+        }
+
+        .hero p {
+            color: var(--muted);
+            font-size: 15px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .stat-label {
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: 800;
+            overflow-wrap: anywhere;
+        }
+
+        .success { color: var(--green); }
+        .error { color: var(--red); }
+        .warning { color: var(--yellow); }
+        .teal { color: var(--teal); }
+        .muted { color: var(--muted); }
+
+        .section {
+            margin-top: 25px;
+        }
+
+        .section-title {
+            font-size: 19px;
+            margin-bottom: 15px;
+            font-weight: 750;
+        }
+
+        .action-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .action-card p {
+            color: var(--muted);
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        button {
+            background: linear-gradient(120deg, #0d9488, #14b8a6);
+            color: #041511;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 24px;
+            font-size: 14px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        button:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .logs {
+            background: #050b14;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            min-height: 115px;
+            max-height: 280px;
+            overflow-y: auto;
+            color: #a7f3d0;
+            font-family: Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+        }
+
+        .analysis-card {
+            background: var(--panel2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            overflow-wrap: anywhere;
+        }
+
+        .analysis-card h3 {
+            font-size: 15px;
+            margin-bottom: 13px;
+        }
+
+        .field {
+            margin-top: 12px;
+        }
+
+        .field-label {
+            color: var(--teal);
+            font-size: 10px;
+            letter-spacing: 1px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .field-value {
+            color: #d6e2f1;
+            font-size: 13px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .risk-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .risk-number {
+            font-size: 30px;
+            font-weight: 800;
+            margin: 10px 0;
+        }
+
+        .risk-bar {
+            height: 7px;
+            background: #263951;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 12px;
+        }
+
+        .risk-fill {
+            height: 100%;
+            border-radius: 20px;
+            background: var(--teal);
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            background: #20344b;
+            color: var(--text);
+        }
+
+        .pill.success {
+            background: #123b32;
+            color: var(--green);
+        }
+
+        .pill.warning {
+            background: #473619;
+            color: var(--yellow);
+        }
+
+        .pill.error {
+            background: #451f2b;
+            color: var(--red);
+        }
+
+        .patch-card {
+            background: #0b1422;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 17px;
+            margin-bottom: 15px;
+            min-width: 0;
+        }
+
+        .patch-columns {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        .code-panel {
+            min-width: 0;
+        }
+
+        .code-panel h4 {
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+        pre {
+            background: #050b14;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 14px;
+            color: #c5e7dc;
+            font-size: 11px;
+            line-height: 1.7;
+            overflow-x: auto;
+            white-space: pre;
+            min-height: 100px;
+        }
+
+        .report {
+            background: #050b14;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 18px;
+            color: #b8cce0;
+            font-family: Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 450px;
+            overflow: auto;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--muted);
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 760px) {
+            main { padding: 25px 4%; }
+            .stats, .risk-grid, .analysis-grid,
+            .patch-columns {
+                grid-template-columns: 1fr;
+            }
+            header { padding: 20px 4%; }
+            .stat-value { font-size: 23px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <div class="brand">AutoFix <span>AI</span></div>
+        <div class="subtitle">AUTONOMOUS DEBUGGING AGENT</div>
+    </div>
+    <div class="hackathon">AGENTWARE 2026</div>
+</header>
+
+<main>
+
+    <section class="hero">
+        <h1>AI Code Recovery Dashboard</h1>
+        <p>Detect. Analyze. Repair. Validate. Automatically.</p>
+    </section>
+
+    <section class="stats">
+        <div class="card">
+            <div class="stat-label">AGENT STATUS</div>
+            <div class="stat-value teal" id="agentStatus">IDLE</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">REPAIR ATTEMPTS</div>
+            <div class="stat-value" id="attemptCount">0</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">LAST RESULT</div>
+            <div class="stat-value" id="lastResult">Waiting</div>
+        </div>
+    </section>
+
+    <section class="card action-card">
+        <div>
+            <h2>Start Autonomous Repair</h2>
+            <p>Scan and repair the demo project using the AI agent.</p>
+            <p id="actionMessage" class="muted">AutoFix AI is ready.</p>
+        </div>
+        <button id="startButton" onclick="startAgent()">
+            Start AutoFix Agent
+        </button>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Live Execution Logs</h2>
+        <div class="logs" id="logs">
+            Waiting for agent execution...
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">AI Root Cause Evidence</h2>
+        <div id="analysisContainer" class="analysis-grid">
+            <div class="card empty">No root cause analysis available for this run.</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Risk-Aware Repair Assessment</h2>
+        <div id="riskContainer">
+            <div class="card empty">Risk assessment will appear after an AI repair proposal.</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Patch Preview — Before vs After</h2>
+        <div id="patchContainer">
+            <div class="card empty">Proposed code changes will appear here.</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Sandbox & Regression Test Evidence</h2>
+        <div class="card" id="testContainer">
+            <div class="empty">Waiting for Docker validation.</div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2 class="section-title">Repair Report</h2>
+        <pre class="report" id="repairReport">No repair report available.</pre>
+    </section>
+
+</main>
+
+<footer class="footer">
+    AutoFix AI | AGENTWARE 2026
+</footer>
+
+<script>
+    const statusElement = document.getElementById("agentStatus");
+    const attemptElement = document.getElementById("attemptCount");
+    const resultElement = document.getElementById("lastResult");
+    const logsElement = document.getElementById("logs");
+    const messageElement = document.getElementById("actionMessage");
+    const startButton = document.getElementById("startButton");
+
+    const analysisContainer = document.getElementById("analysisContainer");
+    const riskContainer = document.getElementById("riskContainer");
+    const patchContainer = document.getElementById("patchContainer");
+    const testContainer = document.getElementById("testContainer");
+    const reportElement = document.getElementById("repairReport");
+
+    function makeElement(tag, className, content) {
+        const element = document.createElement(tag);
+
+        if (className) element.className = className;
+        if (content !== undefined) element.textContent = String(content);
+
+        return element;
+    }
+
+    function addField(parent, label, value) {
+        if (value === undefined || value === null || value === "") return;
+
+        const field = makeElement("div", "field");
+        field.appendChild(makeElement("div", "field-label", label));
+        field.appendChild(makeElement("div", "field-value", value));
+        parent.appendChild(field);
+    }
+
+    function showEmpty(container, message) {
+        container.replaceChildren(
+            makeElement("div", "card empty", message)
+        );
+    }
+
+    function renderAnalysis(analysis) {
+        analysisContainer.replaceChildren();
+
+        if (!Array.isArray(analysis) || analysis.length === 0) {
+            showEmpty(
+                analysisContainer,
+                "No root cause analysis available for this run."
+            );
+            return;
+        }
+
+        analysis.forEach(item => {
+            const card = makeElement("div", "analysis-card");
+
+            card.appendChild(makeElement(
+                "h3",
+                "",
+                `${item.file || "Unknown file"} — Line ${item.line ?? "N/A"}`
+            ));
+
+            const severity = makeElement(
+                "span",
+                "pill warning",
+                item.severity || "Unrated"
+            );
+
+            card.appendChild(severity);
+
+            addField(card, "Error Type", item.error_type);
+            addField(card, "Root Cause", item.root_cause);
+            addField(card, "Evidence", item.evidence);
+            addField(card, "Impact", item.impact);
+            addField(card, "Suggested Fix", item.suggested_fix);
+            addField(card, "Fix Explanation", item.fix_explanation);
+
+            analysisContainer.appendChild(card);
+        });
+    }
+
+    function renderRisk(assessments) {
+        riskContainer.replaceChildren();
+
+        if (!Array.isArray(assessments) || assessments.length === 0) {
+            showEmpty(
+                riskContainer,
+                "Risk assessment will appear after an AI repair proposal."
+            );
+            return;
+        }
+
+        const grid = makeElement("div", "risk-grid");
+
+        assessments.forEach(item => {
+            const card = makeElement("div", "card");
+
+            card.appendChild(makeElement(
+                "div", "stat-label", item.file || "Repair"
+            ));
+
+            const score = Number(item.risk_score ?? 0);
+            const level = String(item.risk_level || "Unknown");
+            const safe = item.safe_to_apply === true;
+
+            const scoreClass = level.toLowerCase() === "low"
+                ? "success"
+                : level.toLowerCase() === "medium"
+                    ? "warning"
+                    : "error";
+
+            card.appendChild(makeElement(
+                "div",
+                `risk-number ${scoreClass}`,
+                `${score}/100`
+            ));
+
+            card.appendChild(makeElement(
+                "span",
+                `pill ${scoreClass}`,
+                `${level.toUpperCase()} RISK`
+            ));
+
+            const bar = makeElement("div", "risk-bar");
+            const fill = makeElement("div", "risk-fill");
+
+            fill.style.width = `${Math.max(0, Math.min(100, score))}%`;
+
+            if (score >= 50) {
+                fill.style.background = "var(--red)";
+            } else if (score >= 20) {
+                fill.style.background = "var(--yellow)";
+            }
+
+            bar.appendChild(fill);
+            card.appendChild(bar);
+
+            addField(
+                card,
+                "Similarity",
+                `${item.similarity_percent ?? 0}%`
+            );
+
+            addField(
+                card,
+                "Safety Decision",
+                safe ? "SAFE TO APPLY" : "REJECTED"
+            );
+
+            const removed = item.removed_functions_or_classes || [];
+
+            addField(
+                card,
+                "Removed Functions / Classes",
+                removed.length ? removed.join(", ") : "None"
+            );
+
+            grid.appendChild(card);
+        });
+
+        riskContainer.appendChild(grid);
+    }
+
+    function renderPatches(patches) {
+        patchContainer.replaceChildren();
+
+        if (!Array.isArray(patches) || patches.length === 0) {
+            showEmpty(
+                patchContainer,
+                "No patch preview available for this run."
+            );
+            return;
+        }
+
+        patches.forEach(patch => {
+            const card = makeElement("div", "patch-card");
+
+            card.appendChild(makeElement(
+                "h3",
+                "teal",
+                patch.file || "Changed file"
+            ));
+
+            const columns = makeElement("div", "patch-columns");
+
+            const before = makeElement("div", "code-panel");
+            before.appendChild(makeElement("h4", "", "ORIGINAL CODE"));
+            before.appendChild(makeElement(
+                "pre", "", patch.original_code || ""
+            ));
+
+            const after = makeElement("div", "code-panel");
+            after.appendChild(makeElement("h4", "", "PROPOSED REPAIR"));
+            after.appendChild(makeElement(
+                "pre", "", patch.corrected_code || ""
+            ));
+
+            columns.appendChild(before);
+            columns.appendChild(after);
+            card.appendChild(columns);
+
+            const diffPanel = makeElement("div", "field");
+            diffPanel.appendChild(makeElement(
+                "div", "field-label", "UNIFIED PATCH DIFF"
+            ));
+            diffPanel.appendChild(makeElement(
+                "pre", "", patch.diff || "No diff available."
+            ));
+
+            card.appendChild(diffPanel);
+            patchContainer.appendChild(card);
+        });
+    }
+
+    function renderTests(sandbox) {
+        testContainer.replaceChildren();
+
+        if (!sandbox) {
+            testContainer.appendChild(
+                makeElement("div", "empty", "No sandbox validation performed.")
+            );
+            return;
+        }
+
+        const success = sandbox.status === "success";
+
+        testContainer.appendChild(makeElement(
+            "span",
+            `pill ${success ? "success" : "error"}`,
+            success ? "VALIDATION PASSED" : "VALIDATION FAILED"
+        ));
+
+        addField(testContainer, "Exit Code", sandbox.exit_code);
+        addField(testContainer, "Sandbox Status", sandbox.status);
+        addField(
+            testContainer,
+            "Execution Output",
+            sandbox.output || sandbox.message || "No output"
+        );
+    }
+
+    function renderReport(result) {
+        reportElement.textContent = result
+            ? JSON.stringify(result, null, 4)
+            : "No repair report available.";
+    }
+
+    function renderStatus(data) {
+        const status = data.status || "idle";
+
+        statusElement.textContent = status.toUpperCase();
+        statusElement.className = "stat-value";
+
+        if (status === "success") {
+            statusElement.classList.add("success");
+        } else if (status === "running") {
+            statusElement.classList.add("teal");
+        } else if (
+            status === "error" ||
+            status === "failed" ||
+            status === "validation_failed" ||
+            status === "repair_rejected"
+        ) {
+            statusElement.classList.add("error");
+        } else {
+            statusElement.classList.add("muted");
+        }
+
+        const result = data.result;
+
+        attemptElement.textContent = result?.attempts ?? 0;
+        resultElement.textContent = result?.status || status;
+        messageElement.textContent = data.message || "Ready.";
+
+        const logs = Array.isArray(data.logs) ? data.logs : [];
+
+        logsElement.textContent = logs.length
+            ? logs.join("\n")
+            : "Waiting for agent execution...";
+
+        startButton.disabled = status === "running";
+        startButton.textContent = status === "running"
+            ? "Agent Running..."
+            : "Start AutoFix Agent";
+
+        if (!result) {
+            return;
+        }
+
+        renderAnalysis(result.analysis);
+        renderRisk(result.risk_assessments);
+        renderPatches(result.patch_previews);
+        renderTests(result.sandbox);
+        renderReport(result);
+    }
+
+    async function refreshStatus() {
+        try {
+            const response = await fetch("/status", {
+                cache: "no-store"
+            });
+
+            if (!response.ok) {
+                throw new Error("Unable to retrieve agent status.");
+            }
+
+            const data = await response.json();
+            renderStatus(data);
+
+        } catch (error) {
+            messageElement.textContent = error.message;
+        }
+    }
+
+    async function startAgent() {
+        startButton.disabled = true;
+        startButton.textContent = "Starting...";
+        messageElement.textContent = "Starting autonomous repair...";
+
+        try {
+            const response = await fetch("/start", {
+                method: "POST"
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || "Unable to start agent.");
+            }
+
+            await refreshStatus();
+
+        } catch (error) {
+            messageElement.textContent = error.message;
+            startButton.disabled = false;
+            startButton.textContent = "Start AutoFix Agent";
+        }
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 1500);
+</script>
+
+</body>
+</html>
+
+
