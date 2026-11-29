@@ -29,6 +29,7 @@ def run_in_sandbox(project_path: str, timeout: int = 90) -> dict:
         client.images.get(IMAGE_NAME)
         print("AutoFix AI custom image found.")
 
+
         check_command = (
             "python -c '"
             "import ast,pathlib; "
@@ -41,14 +42,18 @@ def run_in_sandbox(project_path: str, timeout: int = 90) -> dict:
             "filename=str(p)) for p in files]; "
             "print(\"Syntax validation passed:\",len(files),\"files\")"
             "' && "
-            "if [ -d /workspace/tests ] && "
-            "find /workspace/tests -type f "
-            "\\( -name 'test_*.py' -o -name '*_test.py' \\) "
+            "if find /workspace "
+            "-type d \\( -name .git -o -name .venv "
+            "-o -name venv -o -name __pycache__ "
+            "-o -name node_modules \\) -prune -o "
+            "-type f \\( -name 'test_*.py' "
+            "-o -name '*_test.py' \\) -print -quit "
             "| grep -q .; then "
-            "python -m pytest -q -p no:cacheprovider /workspace/tests; "
+            "python -m pytest -q -p no:cacheprovider /workspace; "
             "else echo 'No test files found. Syntax check completed.'; "
             "fi"
         )
+
 
         print("Starting isolated container...")
 

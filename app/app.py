@@ -4,7 +4,7 @@ import io
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from flask import Flask, jsonify, render_template
+from flask import Flask, jsonify, render_template, request
 
 from agent.autonomous_controller import run_autofix
 from agent.safety_manager import (
@@ -28,6 +28,7 @@ app = Flask(
 state = {
     "status": "idle",
     "message": "AutoFix AI is ready.",
+    "mode": "unattended",
     "logs": [],
     "result": None
 }
@@ -41,30 +42,33 @@ class DashboardLogger(io.StringIO):
         if message.strip():
             with state_lock:
                 state["logs"].append(message.strip())
+                state["logs"] = state["logs"][-500:]
         return len(message)
 
 
-def run_agent():
+def run_agent(unattended=True):
     logger = DashboardLogger()
 
     with state_lock:
         state["status"] = "running"
-        state["message"] = "Autonomous repair started."
+        state["mode"] = "unattended" if unattended else "manual"
+        state["message"] = "AutoFix AI execution started."
         state["logs"] = []
         state["result"] = None
 
     try:
         with redirect_stdout(logger):
             result = run_autofix(
-                str(PROJECT_ROOT / "demo_project")
+                str(PROJECT_ROOT / "demo_project"),
+                max_attempts=3,
+                unattended=unattended
             )
 
         with state_lock:
             state["result"] = result
             state["status"] = result.get("status", "completed")
             state["message"] = result.get(
-                "message",
-                "Execution completed."
+                "message", "Execution completed."
             )
 
     except Exception as error:
@@ -91,6 +95,17 @@ def start_repair():
             "message": "Emergency Kill Switch is active."
         }), 423
 
+    data = request.get_json(silent=True) or {}
+    mode = data.get("mode", "unattended")
+
+    if mode not in ("unattended", "manual"):
+        return jsonify({
+            "status": "error",
+            "message": "Mode must be unattended or manual."
+        }), 400
+
+    unattended = mode == "unattended"
+
     with state_lock:
         if worker is not None and worker.is_alive():
             return jsonify({
@@ -100,13 +115,19 @@ def start_repair():
 
         worker = threading.Thread(
             target=run_agent,
+            args=(unattended,),
             daemon=True
         )
         worker.start()
 
     return jsonify({
         "status": "started",
-        "message": "AutoFix AI started. Human approval is required before applying repairs."
+        "mode": mode,
+        "message": (
+            "Low-risk unattended repair started."
+            if unattended
+            else "Manual approval repair started."
+        )
     })
 
 
@@ -116,6 +137,7 @@ def get_status():
         return jsonify({
             "status": state["status"],
             "message": state["message"],
+            "mode": state["mode"],
             "logs": list(state["logs"]),
             "result": state["result"]
         })
@@ -142,9 +164,7 @@ def reject():
 
 @app.route("/kill-switch", methods=["GET"])
 def kill_switch_status():
-    return jsonify({
-        "active": is_kill_switch_active()
-    })
+    return jsonify({"active": is_kill_switch_active()})
 
 
 @app.route("/kill-switch/activate", methods=["POST"])
@@ -159,9 +179,7 @@ def kill_switch_deactivate():
 
 @app.route("/history", methods=["GET"])
 def repair_history():
-    return jsonify({
-        "history": get_repair_history()
-    })
+    return jsonify({"history": get_repair_history()})
 
 
 if __name__ == "__main__":

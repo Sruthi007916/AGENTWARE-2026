@@ -2,794 +2,529 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoFix AI | AGENTWARE 2026</title>
-
-    <style>
-        :root {
-            --bg: #080e19;
-            --panel: #111c2d;
-            --panel2: #17253a;
-            --border: #263951;
-            --text: #e8f0fa;
-            --muted: #91a4bc;
-            --teal: #2dd4bf;
-            --green: #4ade80;
-            --red: #fb7185;
-            --yellow: #fbbf24;
-            --blue: #60a5fa;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font-family: Inter, "Segoe UI", Arial, sans-serif;
-            min-height: 100vh;
-        }
-
-        header {
-            padding: 24px 5%;
-            border-bottom: 1px solid var(--border);
-            background: #0c1626;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .brand {
-            font-size: 25px;
-            font-weight: 800;
-            letter-spacing: 1px;
-        }
-
-        .brand span {
-            color: var(--teal);
-        }
-
-        .subtitle {
-            color: var(--muted);
-            font-size: 11px;
-            letter-spacing: 3px;
-            margin-top: 5px;
-        }
-
-        .hackathon {
-            color: var(--teal);
-            font-size: 12px;
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-
-        main {
-            max-width: 1450px;
-            margin: auto;
-            padding: 35px 5%;
-        }
-
-        .hero {
-            margin-bottom: 30px;
-        }
-
-        .hero h1 {
-            font-size: clamp(26px, 4vw, 38px);
-            margin-bottom: 9px;
-        }
-
-        .hero p {
-            color: var(--muted);
-            font-size: 15px;
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 18px;
-            margin-bottom: 25px;
-        }
-
-        .card {
-            background: var(--panel);
-            border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 22px;
-            min-width: 0;
-        }
-
-        .stat-label {
-            color: var(--muted);
-            font-size: 11px;
-            letter-spacing: 1.5px;
-            font-weight: 700;
-            margin-bottom: 15px;
-        }
-
-        .stat-value {
-            font-size: 27px;
-            font-weight: 800;
-            overflow-wrap: anywhere;
-        }
-
-        .success { color: var(--green); }
-        .error { color: var(--red); }
-        .warning { color: var(--yellow); }
-        .teal { color: var(--teal); }
-        .muted { color: var(--muted); }
-
-        .section {
-            margin-top: 25px;
-        }
-
-        .section-title {
-            font-size: 19px;
-            margin-bottom: 15px;
-            font-weight: 750;
-        }
-
-        .action-card {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 20px;
-            flex-wrap: wrap;
-        }
-
-        .action-card p {
-            color: var(--muted);
-            margin-top: 7px;
-            font-size: 14px;
-        }
-
-        button {
-            background: linear-gradient(120deg, #0d9488, #14b8a6);
-            color: #041511;
-            border: none;
-            border-radius: 8px;
-            padding: 14px 24px;
-            font-size: 14px;
-            font-weight: 800;
-            cursor: pointer;
-            transition: 0.2s;
-        }
-
-        button:hover {
-            transform: translateY(-2px);
-            filter: brightness(1.1);
-        }
-
-        button:disabled {
-            opacity: 0.55;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .logs {
-            background: #050b14;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            min-height: 115px;
-            max-height: 280px;
-            overflow-y: auto;
-            color: #a7f3d0;
-            font-family: Consolas, monospace;
-            font-size: 12px;
-            line-height: 1.9;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .empty {
-            color: var(--muted);
-            font-size: 13px;
-        }
-
-        .analysis-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 15px;
-        }
-
-        .analysis-card {
-            background: var(--panel2);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            overflow-wrap: anywhere;
-        }
-
-        .analysis-card h3 {
-            font-size: 15px;
-            margin-bottom: 13px;
-        }
-
-        .field {
-            margin-top: 12px;
-        }
-
-        .field-label {
-            color: var(--teal);
-            font-size: 10px;
-            letter-spacing: 1px;
-            font-weight: 800;
-            margin-bottom: 5px;
-            text-transform: uppercase;
-        }
-
-        .field-value {
-            color: #d6e2f1;
-            font-size: 13px;
-            line-height: 1.6;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-
-        .risk-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 15px;
-            margin-bottom: 18px;
-        }
-
-        .risk-number {
-            font-size: 30px;
-            font-weight: 800;
-            margin: 10px 0;
-        }
-
-        .risk-bar {
-            height: 7px;
-            background: #263951;
-            border-radius: 20px;
-            overflow: hidden;
-            margin-top: 12px;
-        }
-
-        .risk-fill {
-            height: 100%;
-            border-radius: 20px;
-            background: var(--teal);
-        }
-
-        .pill {
-            display: inline-block;
-            padding: 6px 10px;
-            border-radius: 20px;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            background: #20344b;
-            color: var(--text);
-        }
-
-        .pill.success {
-            background: #123b32;
-            color: var(--green);
-        }
-
-        .pill.warning {
-            background: #473619;
-            color: var(--yellow);
-        }
-
-        .pill.error {
-            background: #451f2b;
-            color: var(--red);
-        }
-
-        .patch-card {
-            background: #0b1422;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 17px;
-            margin-bottom: 15px;
-            min-width: 0;
-        }
-
-        .patch-columns {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-            margin-top: 15px;
-        }
-
-        .code-panel {
-            min-width: 0;
-        }
-
-        .code-panel h4 {
-            color: var(--muted);
-            font-size: 11px;
-            margin-bottom: 8px;
-            letter-spacing: 1px;
-        }
-
-        pre {
-            background: #050b14;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 14px;
-            color: #c5e7dc;
-            font-size: 11px;
-            line-height: 1.7;
-            overflow-x: auto;
-            white-space: pre;
-            min-height: 100px;
-        }
-
-        .report {
-            background: #050b14;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 18px;
-            color: #b8cce0;
-            font-family: Consolas, monospace;
-            font-size: 11px;
-            line-height: 1.7;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-            max-height: 450px;
-            overflow: auto;
-        }
-
-        .footer {
-            text-align: center;
-            padding: 30px;
-            color: var(--muted);
-            font-size: 11px;
-            letter-spacing: 1px;
-        }
-
-        @media (max-width: 760px) {
-            main { padding: 25px 4%; }
-            .stats, .risk-grid, .analysis-grid,
-            .patch-columns {
-                grid-template-columns: 1fr;
-            }
-            header { padding: 20px 4%; }
-            .stat-value { font-size: 23px; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoFix AI | Autonomous Recovery Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#090d18; --panel:#111827; --panel2:#151e30;
+  --line:#243149; --text:#edf3ff; --muted:#8c9bb5;
+  --cyan:#42d9e8; --blue:#638bff; --green:#39d99a;
+  --red:#ff647c; --yellow:#ffc66d; --purple:#a78bfa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17284b 0%,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:rgba(10,16,29,.92);border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 30px}
+.logo{height:40px;width:40px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07111f;font-size:21px;font-weight:900;box-shadow:0 0 25px #42d9e844}
+.brand h2{font-size:17px;margin:0;letter-spacing:-.5px}
+.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px;letter-spacing:1.4px}
+.nav-label{font-size:10px;color:#65748d;font-weight:700;letter-spacing:1.5px;padding:14px 10px 9px}
+.nav-item{padding:11px 12px;border-radius:9px;color:#9eacc4;font-size:13px;margin:3px 0;display:flex;gap:12px;align-items:center}
+.nav-item.active{background:linear-gradient(90deg,#233d62,#172943);color:#eaf8ff;border:1px solid #315477}
+.nav-item span:first-child{font-size:16px;width:18px;text-align:center}
+.sidebar-bottom{margin-top:auto}
+.connection{background:#111e2c;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:18px}
+.connection strong{font-size:12px}
+.connection p{font-size:11px;color:var(--muted);margin:8px 0 0}
+.dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--green)}
+.main{flex:1;min-width:0;padding:27px 34px 40px;max-width:1600px;margin:auto;width:100%}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}
+.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:2px;font-weight:700}
+h1{font-size:25px;margin:7px 0 5px;letter-spacing:-.8px}
+.subtitle{font-size:12px;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);background:#121b2b;padding:9px 12px;border-radius:9px;font-size:11px;color:#c2cee0}
+.pill .dot{width:6px;height:6px}
+.panel{background:linear-gradient(145deg,rgba(20,31,49,.96),rgba(14,23,38,.96));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 12px 35px #0002}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
+.panel-head h3{font-size:13px;margin:0;font-weight:700}
+.panel-head small{font-size:10px;color:var(--muted)}
+.grid{display:grid;gap:15px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
+.stat{padding:17px 18px;position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;right:-25px;top:-30px;background:var(--glow,#42d9e8);opacity:.08;filter:blur(3px)}
+.stat-label{font-size:11px;color:var(--muted)}
+.stat-value{font-size:27px;font-weight:800;margin:12px 0 5px;letter-spacing:-1px}
+.stat-note{font-size:10px;color:#8495b1}
+.stat-icon{float:right;font-size:18px}
+.content-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);margin-bottom:16px}
+.mode-switch{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#182338;color:#c6d4e9;padding:10px 14px;border-radius:9px;font-size:11px;font-weight:700;transition:.2s}
+.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(110deg,#2679d9,#3c9edb);border-color:#419ce1;color:white}
+.btn.manual{background:linear-gradient(110deg,#7354c9,#9570ed);border-color:#9c7bf2;color:white}
+.btn.danger{background:#3a1c2a;border-color:#8d354c;color:#ff9aaa}
+.btn.success{background:#12382f;border-color:#26775d;color:#70e9b5}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.agent-card{position:relative;overflow:hidden}
+.agent-card:before{content:"";position:absolute;right:-90px;top:-110px;width:250px;height:250px;border-radius:50%;border:1px solid #3c789933;box-shadow:0 0 0 25px #3c78990b,0 0 0 55px #3c789907}
+.agent-status{display:flex;align-items:center;gap:10px;margin:13px 0 18px}
+.status-orb{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green)}
+.status-orb.busy{background:var(--yellow);box-shadow:0 0 18px var(--yellow);animation:pulse 1.2s infinite}
+.status-orb.off{background:#65748d;box-shadow:none}
+@keyframes pulse{50%{opacity:.35}}
+.status-title{font-size:18px;font-weight:800}
+.status-desc{font-size:11px;color:var(--muted);margin-top:4px}
+.agent-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
+.mode-label{font-size:10px;color:var(--muted);margin-bottom:9px}
+.health-list{display:grid;gap:13px}
+.health-row{display:flex;align-items:center;justify-content:space-between;font-size:11px}
+.health-name{color:#c2cde0;display:flex;align-items:center;gap:9px}
+.health-state{font-size:10px;color:var(--muted)}
+.health-state.good{color:var(--green)}
+.health-state.warn{color:var(--yellow)}
+.health-state.bad{color:var(--red)}
+.health-icon{width:27px;height:27px;border-radius:8px;background:#202d42;display:grid;place-items:center}
+.progress{height:5px;background:#26334a;border-radius:9px;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:9px;transition:width .3s}
+.risk-box{display:flex;align-items:center;gap:18px}
+.risk-ring{height:92px;width:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0deg,#27364d 0deg);position:relative;flex-shrink:0}
+.risk-ring:before{content:"";position:absolute;inset:7px;background:#121d2e;border-radius:50%}
+.risk-number{z-index:1;font-size:21px;font-weight:800}
+.risk-details strong{font-size:15px}
+.risk-details p{font-size:10px;color:var(--muted);line-height:1.6;margin:6px 0}
+.log-box{height:235px;overflow:auto;background:#080e19;border:1px solid #1c2a40;border-radius:10px;padding:12px;font-family:"DM Mono",monospace;font-size:10px}
+.log-line{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #ffffff08;line-height:1.5;overflow-wrap:anywhere}
+.log-time{color:#60718d;white-space:nowrap}
+.log-msg{color:#b8c8de}
+.log-line.error .log-msg{color:#ff8194}
+.log-line.success .log-msg{color:#5de2a8}
+.log-line.warning .log-msg{color:#ffd17c}
+.empty{color:#61728d;text-align:center;padding:30px 10px;font-size:11px}
+.approval-box{border:1px solid #755a32;background:#30271a55;border-radius:11px;padding:14px;margin-top:12px}
+.approval-box strong{font-size:12px;color:var(--yellow)}
+.approval-box p{font-size:11px;color:#c7b99e;line-height:1.6}
+.approval-actions{display:flex;gap:8px}
+.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.code-card{min-width:0}
+.code-title{font-size:10px;color:var(--muted);margin-bottom:8px}
+.code-content{background:#080e19;border:1px solid #243149;border-radius:9px;padding:12px;min-height:110px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.7 "DM Mono",monospace;color:#a9c6e8}
+.tag{font-size:9px;padding:5px 8px;border-radius:20px;background:#1e3043;color:#8fe5ee}
+.bottom-grid{grid-template-columns:1fr 1fr}
+.footer{margin-top:23px;padding-top:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;color:#65748d;font-size:10px}
+.toast{position:fixed;right:22px;bottom:22px;background:#17263a;border:1px solid #3c5878;padding:13px 17px;border-radius:10px;font-size:12px;box-shadow:0 10px 30px #0008;display:none;z-index:10;max-width:340px}
+.toast.show{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:1050px){.sidebar{width:190px}.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:700px){.sidebar{display:none}.main{padding:20px 14px}.topbar{align-items:flex-start;flex-direction:column}h1{font-size:21px}.bottom-grid{grid-template-columns:1fr}.code-grid{grid-template-columns:1fr}.footer{flex-direction:column}}
+</style>
 </head>
-
 <body>
-
-<header>
-    <div>
-        <div class="brand">AutoFix <span>AI</span></div>
-        <div class="subtitle">AUTONOMOUS DEBUGGING AGENT</div>
+<div class="app">
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div><h2>AutoFix AI</h2><small>AGENTWARE 2026</small></div>
+  </div>
+  <div class="nav-label">WORKSPACE</div>
+  <div class="nav-item active"><span>▦</span> Overview</div>
+  <div class="nav-item"><span>⌘</span> Autonomous Agent</div>
+  <div class="nav-item"><span>⌁</span> Repair Activity</div>
+  <div class="nav-item"><span>◈</span> Risk & Safety</div>
+  <div class="nav-item"><span>▤</span> Execution Logs</div>
+  <div class="nav-label">SYSTEM</div>
+  <div class="nav-item"><span>⬡</span> Sandbox Monitor</div>
+  <div class="nav-item"><span>⛨</span> Security Controls</div>
+  <div class="sidebar-bottom">
+    <div class="connection">
+      <strong><span class="dot"></span>Local Environment</strong>
+      <p>AutoFix AI control panel<br>Connected to local agent API</p>
     </div>
-    <div class="hackathon">AGENTWARE 2026</div>
-</header>
+    <div style="padding:15px 8px 0;color:#65748d;font-size:10px">VERSION 1.0 · DEVELOPER WORKFLOW</div>
+  </div>
+</aside>
 
-<main>
+<main class="main">
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">AUTONOMOUS DEVELOPER WORKFLOW</div>
+      <h1>Command Center</h1>
+      <div class="subtitle">Monitor, analyze and recover software issues with AI-assisted automation.</div>
+    </div>
+    <div class="top-right">
+      <div class="pill"><span class="dot"></span><span id="connectionText">Checking connection...</span></div>
+      <div class="pill" id="clock">--:--:--</div>
+    </div>
+  </header>
 
-    <section class="hero">
-        <h1>AI Code Recovery Dashboard</h1>
-        <p>Detect. Analyze. Repair. Validate. Automatically.</p>
-    </section>
+  <section class="grid stats">
+    <div class="panel stat" style="--glow:#42d9e8">
+      <span class="stat-icon">⌕</span><div class="stat-label">Files Scanned</div>
+      <div class="stat-value" id="filesScanned">--</div><div class="stat-note">Latest execution data</div>
+    </div>
+    <div class="panel stat" style="--glow:#ffc66d">
+      <span class="stat-icon">⚠</span><div class="stat-label">Issues Detected</div>
+      <div class="stat-value" id="issuesDetected">--</div><div class="stat-note">Detected by the agent</div>
+    </div>
+    <div class="panel stat" style="--glow:#39d99a">
+      <span class="stat-icon">✓</span><div class="stat-label">Repairs Applied</div>
+      <div class="stat-value" id="repairsApplied">--</div><div class="stat-note">Confirmed repair results</div>
+    </div>
+    <div class="panel stat" style="--glow:#a78bfa">
+      <span class="stat-icon">◉</span><div class="stat-label">Tests Passed</div>
+      <div class="stat-value" id="testsPassed">--</div><div class="stat-note">Sandbox validation result</div>
+    </div>
+  </section>
 
-    <section class="stats">
-        <div class="card">
-            <div class="stat-label">AGENT STATUS</div>
-            <div class="stat-value teal" id="agentStatus">IDLE</div>
-        </div>
+  <section class="grid content-grid">
+    <div class="panel agent-card">
+      <div class="panel-head"><h3>Autonomous Agent</h3><span class="tag" id="modeTag">UNATTENDED MODE</span></div>
+      <div class="agent-status">
+        <div class="status-orb off" id="statusOrb"></div>
+        <div><div class="status-title" id="agentStatus">Initializing...</div><div class="status-desc" id="agentMessage">Connecting to the AutoFix controller</div></div>
+      </div>
+      <div class="mode-label">EXECUTION MODE</div>
+      <div class="mode-switch">
+        <button class="btn primary" id="unattendedBtn" onclick="startAgent('unattended')">⚡ Unattended Run</button>
+        <button class="btn" id="manualBtn" onclick="startAgent('manual')">✋ Manual Approval</button>
+      </div>
+      <div class="agent-actions">
+        <button class="btn danger" id="killBtn" onclick="activateKill()">■ Emergency Stop</button>
+        <button class="btn success" id="releaseBtn" onclick="deactivateKill()">▶ Resume Agent</button>
+        <button class="btn" onclick="refreshAll()">↻ Refresh</button>
+      </div>
+      <div id="approvalArea"></div>
+    </div>
 
-        <div class="card">
-            <div class="stat-label">REPAIR ATTEMPTS</div>
-            <div class="stat-value" id="attemptCount">0</div>
-        </div>
+    <div class="panel">
+      <div class="panel-head"><h3>System Health</h3><small>Live API checks</small></div>
+      <div class="health-list">
+        <div class="health-row"><div class="health-name"><span class="health-icon">✧</span> Gemini AI</div><span class="health-state" id="geminiHealth">Not verified</span></div>
+        <div class="health-row"><div class="health-name"><span class="health-icon">⬡</span> Docker Sandbox</div><span class="health-state" id="dockerHealth">Not verified</span></div>
+        <div class="health-row"><div class="health-name"><span class="health-icon">⛨</span> Safety Controller</div><span class="health-state good">Controller loaded</span></div>
+        <div class="health-row"><div class="health-name"><span class="health-icon">⏻</span> Kill Switch</div><span class="health-state" id="killHealth">Checking...</span></div>
+      </div>
+      <div style="margin-top:22px">
+        <div class="panel-head"><h3>Execution Progress</h3><small id="progressLabel">Idle</small></div>
+        <div class="progress"><span id="progressBar"></span></div>
+      </div>
+    </div>
+  </section>
 
-        <div class="card">
-            <div class="stat-label">LAST RESULT</div>
-            <div class="stat-value" id="lastResult">Waiting</div>
-        </div>
-    </section>
+  <section class="grid bottom-grid">
+    <div class="panel">
+      <div class="panel-head"><h3>Repair Risk Assessment</h3><span class="tag">SAFETY ENGINE</span></div>
+      <div class="risk-box">
+        <div class="risk-ring" id="riskRing"><div class="risk-number" id="riskNumber">--</div></div>
+        <div class="risk-details"><strong id="riskLevel">Awaiting analysis</strong><p id="riskDescription">Risk information will appear here after an agent execution.</p></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>Latest Execution</h3><small id="resultStatus">No run yet</small></div>
+      <div id="resultSummary" class="empty">Start an agent run to see the execution summary.</div>
+    </div>
+  </section>
 
-    <section class="card action-card">
-        <div>
-            <h2>Start Autonomous Repair</h2>
-            <p>Scan and repair the demo project using the AI agent.</p>
-            <p id="actionMessage" class="muted">AutoFix AI is ready.</p>
-        </div>
-        <button id="startButton" onclick="startAgent()">
-            Start AutoFix Agent
-        </button>
-    </section>
+  <section class="panel" style="margin-top:16px">
+    <div class="panel-head"><h3>Code Repair Preview</h3><span class="tag">BEFORE / AFTER</span></div>
+    <div id="patchArea" class="empty">No repair preview available yet. A code change will appear here when the agent returns a patch preview.</div>
+  </section>
 
-    <section class="section">
-        <h2 class="section-title">Live Execution Logs</h2>
-        <div class="logs" id="logs">
-            Waiting for agent execution...
-        </div>
-    </section>
+  <section class="panel" style="margin-top:16px">
+    <div class="panel-head"><h3>Live Execution Terminal</h3><small id="logCount">0 events</small></div>
+    <div class="log-box" id="logBox"><div class="empty">Waiting for agent activity...</div></div>
+  </section>
 
-    <section class="section">
-        <h2 class="section-title">AI Root Cause Evidence</h2>
-        <div id="analysisContainer" class="analysis-grid">
-            <div class="card empty">No root cause analysis available for this run.</div>
-        </div>
-    </section>
-
-    <section class="section">
-        <h2 class="section-title">Risk-Aware Repair Assessment</h2>
-        <div id="riskContainer">
-            <div class="card empty">Risk assessment will appear after an AI repair proposal.</div>
-        </div>
-    </section>
-
-    <section class="section">
-        <h2 class="section-title">Patch Preview — Before vs After</h2>
-        <div id="patchContainer">
-            <div class="card empty">Proposed code changes will appear here.</div>
-        </div>
-    </section>
-
-    <section class="section">
-        <h2 class="section-title">Sandbox & Regression Test Evidence</h2>
-        <div class="card" id="testContainer">
-            <div class="empty">Waiting for Docker validation.</div>
-        </div>
-    </section>
-
-    <section class="section">
-        <h2 class="section-title">Repair Report</h2>
-        <pre class="report" id="repairReport">No repair report available.</pre>
-    </section>
-
+  <footer class="footer">
+    <span>AutoFix AI · Autonomous Code Debugging & Recovery</span>
+    <span>AGENTWARE 2026 · Developer Workflow</span>
+  </footer>
 </main>
-
-<footer class="footer">
-    AutoFix AI | AGENTWARE 2026
-</footer>
+</div>
+<div class="toast" id="toast"></div>
 
 <script>
-    const statusElement = document.getElementById("agentStatus");
-    const attemptElement = document.getElementById("attemptCount");
-    const resultElement = document.getElementById("lastResult");
-    const logsElement = document.getElementById("logs");
-    const messageElement = document.getElementById("actionMessage");
-    const startButton = document.getElementById("startButton");
+let busy = false;
+let lastStatus = null;
+let killActive = false;
+let approvalVisible = false;
 
-    const analysisContainer = document.getElementById("analysisContainer");
-    const riskContainer = document.getElementById("riskContainer");
-    const patchContainer = document.getElementById("patchContainer");
-    const testContainer = document.getElementById("testContainer");
-    const reportElement = document.getElementById("repairReport");
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 3200);
+}
 
-    function makeElement(tag, className, content) {
-        const element = document.createElement(tag);
+async function api(url, options = {}) {
+  const response = await fetch(url, {
+    headers: {"Content-Type":"application/json"},
+    ...options
+  });
+  let data = {};
+  try { data = await response.json(); } catch (_) {}
+  if (!response.ok) throw new Error(data.message || data.error || `Request failed (${response.status})`);
+  return data;
+}
 
-        if (className) element.className = className;
-        if (content !== undefined) element.textContent = String(content);
+function setText(id, value) {
+  document.getElementById(id).textContent = value ?? "--";
+}
 
-        return element;
+function setHealth(id, text, state) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "health-state " + (state || "");
+}
+
+function setBusy(value) {
+  busy = value;
+  document.getElementById("unattendedBtn").disabled = value || killActive;
+  document.getElementById("manualBtn").disabled = value || killActive;
+  document.getElementById("statusOrb").className = "status-orb " + (value ? "busy" : "off");
+}
+
+async function startAgent(mode) {
+  if (busy) return;
+  if (killActive) { toast("Emergency stop is active. Resume the agent first."); return; }
+  try {
+    setBusy(true);
+    setText("agentStatus", "Starting agent...");
+    setText("agentMessage", `Preparing ${mode} execution`);
+    setText("progressLabel", "Starting");
+    document.getElementById("progressBar").style.width = "12%";
+    setText("modeTag", mode.toUpperCase() + " MODE");
+    await api("/start", {
+      method:"POST",
+      body:JSON.stringify({mode})
+    });
+    toast(`${mode === "unattended" ? "Unattended" : "Manual"} run started.`);
+    refreshAll();
+  } catch (error) {
+    setBusy(false);
+    toast(error.message);
+    setText("agentStatus", "Unable to start");
+    setText("agentMessage", error.message);
+  }
+}
+
+async function activateKill() {
+  try {
+    const data = await api("/kill-switch/activate", {method:"POST"});
+    killActive = true;
+    setHealth("killHealth", "ACTIVE · BLOCKING RUNS", "bad");
+    setText("agentStatus", "Emergency stop active");
+    setText("agentMessage", data.message || "New agent runs are blocked.");
+    setBusy(false);
+    toast("Emergency stop activated.");
+    refreshAll();
+  } catch (error) { toast(error.message); }
+}
+
+async function deactivateKill() {
+  try {
+    await api("/kill-switch/deactivate", {method:"POST"});
+    killActive = false;
+    setHealth("killHealth", "INACTIVE", "good");
+    toast("Emergency stop deactivated.");
+    refreshAll();
+  } catch (error) { toast(error.message); }
+}
+
+function renderLogs(logs) {
+  const box = document.getElementById("logBox");
+  const list = Array.isArray(logs) ? logs : [];
+  setText("logCount", `${list.length} events`);
+  if (!list.length) {
+    box.innerHTML = '<div class="empty">No execution events reported yet.</div>';
+    return;
+  }
+  box.innerHTML = "";
+  list.slice(-100).forEach(item => {
+    const line = document.createElement("div");
+    line.className = "log-line";
+    const time = document.createElement("span");
+    time.className = "log-time";
+    const msg = document.createElement("span");
+    msg.className = "log-msg";
+    if (typeof item === "string") {
+      time.textContent = "";
+      msg.textContent = item;
+    } else {
+      time.textContent = item.timestamp || item.time || "";
+      msg.textContent = item.message || item.event || JSON.stringify(item);
+      const level = String(item.level || item.status || "").toLowerCase();
+      if (level.includes("error") || level.includes("fail")) line.classList.add("error");
+      else if (level.includes("success") || level.includes("pass")) line.classList.add("success");
+      else if (level.includes("warn")) line.classList.add("warning");
     }
+    line.append(time, msg);
+    box.appendChild(line);
+  });
+  box.scrollTop = box.scrollHeight;
+}
 
-    function addField(parent, label, value) {
-        if (value === undefined || value === null || value === "") return;
+function renderRisk(result) {
+  const assessments = result?.risk_assessments;
+  const first = Array.isArray(assessments) ? assessments[0] : assessments;
+  if (!first) return;
+  const score = Number(first.risk_score ?? first.score);
+  const level = first.risk_level || first.level || "Not reported";
+  if (Number.isFinite(score)) {
+    setText("riskNumber", `${score}`);
+    const deg = Math.max(0, Math.min(100, score)) * 3.6;
+    const color = score < 20 ? "var(--green)" : score < 50 ? "var(--yellow)" : "var(--red)";
+    document.getElementById("riskRing").style.background =
+      `conic-gradient(${color} ${deg}deg,#27364d ${deg}deg)`;
+  }
+  setText("riskLevel", level);
+  setText("riskDescription", first.reason || first.explanation || "Risk score supplied by the repair risk assessment.");
+}
 
-        const field = makeElement("div", "field");
-        field.appendChild(makeElement("div", "field-label", label));
-        field.appendChild(makeElement("div", "field-value", value));
-        parent.appendChild(field);
+function renderResult(result) {
+  if (!result) return;
+  const status = result.status || result.message || "Execution completed";
+  setText("resultStatus", status);
+  const summary = document.getElementById("resultSummary");
+  summary.className = "";
+  summary.innerHTML = "";
+  const fields = [
+    ["Status", result.status],
+    ["Message", result.message],
+    ["Files scanned", result.files_scanned],
+    ["Issues detected", result.issues_detected],
+    ["Repairs applied", result.repairs_applied],
+    ["Tests passed", result.tests_passed]
+  ];
+  fields.forEach(([label, value]) => {
+    if (value === undefined || value === null) return;
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff10;font-size:11px";
+    const left = document.createElement("span");
+    left.style.color = "var(--muted)";
+    left.textContent = label;
+    const right = document.createElement("strong");
+    right.textContent = String(value);
+    row.append(left, right);
+    summary.appendChild(row);
+  });
+  renderRisk(result);
+  renderPatches(result.patch_previews);
+  const successful = String(result.status || "").toLowerCase().includes("success");
+  document.getElementById("progressBar").style.width = "100%";
+  setText("progressLabel", successful ? "Completed" : "Finished");
+}
+
+function renderPatches(patches) {
+  const area = document.getElementById("patchArea");
+  if (!Array.isArray(patches) || !patches.length) {
+    area.className = "empty";
+    area.textContent = "No patch preview was returned by the backend for this execution.";
+    return;
+  }
+  area.className = "code-grid";
+  area.innerHTML = "";
+  patches.forEach((patch, index) => {
+    const card = document.createElement("div");
+    card.className = "code-card";
+    const title = document.createElement("div");
+    title.className = "code-title";
+    title.textContent = patch.file || patch.path || `Repair ${index + 1}`;
+    const before = document.createElement("div");
+    before.className = "code-content";
+    before.textContent = patch.original_code || patch.before || "Original code not supplied.";
+    const after = document.createElement("div");
+    after.className = "code-content";
+    after.textContent = patch.corrected_code || patch.after || patch.new_code || "Corrected code not supplied.";
+    const label1 = document.createElement("p");
+    label1.className = "code-title";
+    label1.textContent = "BEFORE";
+    const label2 = document.createElement("p");
+    label2.className = "code-title";
+    label2.textContent = "AFTER";
+    card.append(title, label1, before, label2, after);
+    area.appendChild(card);
+  });
+}
+
+function renderApproval(data) {
+  const area = document.getElementById("approvalArea");
+  if (!data || !(data.pending || data.requires_approval || data.approval_required)) {
+    area.innerHTML = "";
+    approvalVisible = false;
+    return;
+  }
+  if (approvalVisible) return;
+  approvalVisible = true;
+  area.innerHTML = `
+    <div class="approval-box">
+      <strong>⚠ Human approval required</strong>
+      <p>A repair is waiting for your decision. Review the proposed change before allowing it.</p>
+      <div class="approval-actions">
+        <button class="btn success" onclick="approvalAction('approve')">Approve repair</button>
+        <button class="btn danger" onclick="approvalAction('reject')">Reject repair</button>
+      </div>
+    </div>`;
+}
+
+async function approvalAction(action) {
+  try {
+    await api(action === "approve" ? "/approve" : "/reject", {method:"POST"});
+    approvalVisible = false;
+    toast(action === "approve" ? "Approval submitted." : "Repair rejected.");
+    refreshAll();
+  } catch (error) { toast(error.message); }
+}
+
+async function refreshAll() {
+  try {
+    const status = await api("/status");
+    lastStatus = status;
+    setText("connectionText", "API Connected");
+    const state = String(status.status || "idle").toLowerCase();
+    const running = state === "running" || state === "processing";
+    setBusy(running);
+    if (!running && !killActive) {
+      document.getElementById("statusOrb").className = "status-orb " + (state === "idle" ? "off" : "");
     }
-
-    function showEmpty(container, message) {
-        container.replaceChildren(
-            makeElement("div", "card empty", message)
-        );
+    setText("agentStatus", state.charAt(0).toUpperCase() + state.slice(1));
+    setText("agentMessage", status.message || "Agent controller is responding.");
+    if (status.mode) setText("modeTag", status.mode.toUpperCase() + " MODE");
+    renderLogs(status.logs);
+    if (status.result) renderResult(status.result);
+    if (running) {
+      document.getElementById("progressBar").style.width = "65%";
+      setText("progressLabel", "Agent working");
+    } else if (!status.result) {
+      document.getElementById("progressBar").style.width = "0%";
+      setText("progressLabel", "Idle");
     }
-
-    function renderAnalysis(analysis) {
-        analysisContainer.replaceChildren();
-
-        if (!Array.isArray(analysis) || analysis.length === 0) {
-            showEmpty(
-                analysisContainer,
-                "No root cause analysis available for this run."
-            );
-            return;
-        }
-
-        analysis.forEach(item => {
-            const card = makeElement("div", "analysis-card");
-
-            card.appendChild(makeElement(
-                "h3",
-                "",
-                `${item.file || "Unknown file"} — Line ${item.line ?? "N/A"}`
-            ));
-
-            const severity = makeElement(
-                "span",
-                "pill warning",
-                item.severity || "Unrated"
-            );
-
-            card.appendChild(severity);
-
-            addField(card, "Error Type", item.error_type);
-            addField(card, "Root Cause", item.root_cause);
-            addField(card, "Evidence", item.evidence);
-            addField(card, "Impact", item.impact);
-            addField(card, "Suggested Fix", item.suggested_fix);
-            addField(card, "Fix Explanation", item.fix_explanation);
-
-            analysisContainer.appendChild(card);
-        });
-    }
-
-    function renderRisk(assessments) {
-        riskContainer.replaceChildren();
-
-        if (!Array.isArray(assessments) || assessments.length === 0) {
-            showEmpty(
-                riskContainer,
-                "Risk assessment will appear after an AI repair proposal."
-            );
-            return;
-        }
-
-        const grid = makeElement("div", "risk-grid");
-
-        assessments.forEach(item => {
-            const card = makeElement("div", "card");
-
-            card.appendChild(makeElement(
-                "div", "stat-label", item.file || "Repair"
-            ));
-
-            const score = Number(item.risk_score ?? 0);
-            const level = String(item.risk_level || "Unknown");
-            const safe = item.safe_to_apply === true;
-
-            const scoreClass = level.toLowerCase() === "low"
-                ? "success"
-                : level.toLowerCase() === "medium"
-                    ? "warning"
-                    : "error";
-
-            card.appendChild(makeElement(
-                "div",
-                `risk-number ${scoreClass}`,
-                `${score}/100`
-            ));
-
-            card.appendChild(makeElement(
-                "span",
-                `pill ${scoreClass}`,
-                `${level.toUpperCase()} RISK`
-            ));
-
-            const bar = makeElement("div", "risk-bar");
-            const fill = makeElement("div", "risk-fill");
-
-            fill.style.width = `${Math.max(0, Math.min(100, score))}%`;
-
-            if (score >= 50) {
-                fill.style.background = "var(--red)";
-            } else if (score >= 20) {
-                fill.style.background = "var(--yellow)";
-            }
-
-            bar.appendChild(fill);
-            card.appendChild(bar);
-
-            addField(
-                card,
-                "Similarity",
-                `${item.similarity_percent ?? 0}%`
-            );
-
-            addField(
-                card,
-                "Safety Decision",
-                safe ? "SAFE TO APPLY" : "REJECTED"
-            );
-
-            const removed = item.removed_functions_or_classes || [];
-
-            addField(
-                card,
-                "Removed Functions / Classes",
-                removed.length ? removed.join(", ") : "None"
-            );
-
-            grid.appendChild(card);
-        });
-
-        riskContainer.appendChild(grid);
-    }
-
-    function renderPatches(patches) {
-        patchContainer.replaceChildren();
-
-        if (!Array.isArray(patches) || patches.length === 0) {
-            showEmpty(
-                patchContainer,
-                "No patch preview available for this run."
-            );
-            return;
-        }
-
-        patches.forEach(patch => {
-            const card = makeElement("div", "patch-card");
-
-            card.appendChild(makeElement(
-                "h3",
-                "teal",
-                patch.file || "Changed file"
-            ));
-
-            const columns = makeElement("div", "patch-columns");
-
-            const before = makeElement("div", "code-panel");
-            before.appendChild(makeElement("h4", "", "ORIGINAL CODE"));
-            before.appendChild(makeElement(
-                "pre", "", patch.original_code || ""
-            ));
-
-            const after = makeElement("div", "code-panel");
-            after.appendChild(makeElement("h4", "", "PROPOSED REPAIR"));
-            after.appendChild(makeElement(
-                "pre", "", patch.corrected_code || ""
-            ));
-
-            columns.appendChild(before);
-            columns.appendChild(after);
-            card.appendChild(columns);
-
-            const diffPanel = makeElement("div", "field");
-            diffPanel.appendChild(makeElement(
-                "div", "field-label", "UNIFIED PATCH DIFF"
-            ));
-            diffPanel.appendChild(makeElement(
-                "pre", "", patch.diff || "No diff available."
-            ));
-
-            card.appendChild(diffPanel);
-            patchContainer.appendChild(card);
-        });
-    }
-
-    function renderTests(sandbox) {
-        testContainer.replaceChildren();
-
-        if (!sandbox) {
-            testContainer.appendChild(
-                makeElement("div", "empty", "No sandbox validation performed.")
-            );
-            return;
-        }
-
-        const success = sandbox.status === "success";
-
-        testContainer.appendChild(makeElement(
-            "span",
-            `pill ${success ? "success" : "error"}`,
-            success ? "VALIDATION PASSED" : "VALIDATION FAILED"
-        ));
-
-        addField(testContainer, "Exit Code", sandbox.exit_code);
-        addField(testContainer, "Sandbox Status", sandbox.status);
-        addField(
-            testContainer,
-            "Execution Output",
-            sandbox.output || sandbox.message || "No output"
-        );
-    }
-
-    function renderReport(result) {
-        reportElement.textContent = result
-            ? JSON.stringify(result, null, 4)
-            : "No repair report available.";
-    }
-
-    function renderStatus(data) {
-        const status = data.status || "idle";
-
-        statusElement.textContent = status.toUpperCase();
-        statusElement.className = "stat-value";
-
-        if (status === "success") {
-            statusElement.classList.add("success");
-        } else if (status === "running") {
-            statusElement.classList.add("teal");
-        } else if (
-            status === "error" ||
-            status === "failed" ||
-            status === "validation_failed" ||
-            status === "repair_rejected"
-        ) {
-            statusElement.classList.add("error");
-        } else {
-            statusElement.classList.add("muted");
-        }
-
-        const result = data.result;
-
-        attemptElement.textContent = result?.attempts ?? 0;
-        resultElement.textContent = result?.status || status;
-        messageElement.textContent = data.message || "Ready.";
-
-        const logs = Array.isArray(data.logs) ? data.logs : [];
-
-        logsElement.textContent = logs.length
-            ? logs.join("\n")
-            : "Waiting for agent execution...";
-
-        startButton.disabled = status === "running";
-        startButton.textContent = status === "running"
-            ? "Agent Running..."
-            : "Start AutoFix Agent";
-
-        if (!result) {
-            return;
-        }
-
-        renderAnalysis(result.analysis);
-        renderRisk(result.risk_assessments);
-        renderPatches(result.patch_previews);
-        renderTests(result.sandbox);
-        renderReport(result);
-    }
-
-    async function refreshStatus() {
-        try {
-            const response = await fetch("/status", {
-                cache: "no-store"
-            });
-
-            if (!response.ok) {
-                throw new Error("Unable to retrieve agent status.");
-            }
-
-            const data = await response.json();
-            renderStatus(data);
-
-        } catch (error) {
-            messageElement.textContent = error.message;
-        }
-    }
-
-    async function startAgent() {
-        startButton.disabled = true;
-        startButton.textContent = "Starting...";
-        messageElement.textContent = "Starting autonomous repair...";
-
-        try {
-            const response = await fetch("/start", {
-                method: "POST"
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Unable to start agent.");
-            }
-
-            await refreshStatus();
-
-        } catch (error) {
-            messageElement.textContent = error.message;
-            startButton.disabled = false;
-            startButton.textContent = "Start AutoFix Agent";
-        }
-    }
-
-    refreshStatus();
-    setInterval(refreshStatus, 1500);
+    setHealth("geminiHealth", "Configured · runtime dependent", "warn");
+  } catch (error) {
+    setText("connectionText", "API Disconnected");
+    setText("agentStatus", "Connection unavailable");
+    setText("agentMessage", error.message);
+  }
+
+  try {
+    const approval = await api("/approval");
+    renderApproval(approval);
+  } catch (_) {}
+
+  try {
+    const kill = await api("/kill-switch");
+    killActive = Boolean(kill.active);
+    setHealth("killHealth", killActive ? "ACTIVE · BLOCKING RUNS" : "INACTIVE", killActive ? "bad" : "good");
+    document.getElementById("unattendedBtn").disabled = busy || killActive;
+    document.getElementById("manualBtn").disabled = busy || killActive;
+  } catch (_) {
+    setHealth("killHealth", "Unknown", "warn");
+  }
+}
+
+function updateClock() {
+  setText("clock", new Date().toLocaleTimeString());
+}
+updateClock();
+setInterval(updateClock, 1000);
+refreshAll();
+setInterval(refreshAll, 2500);
 </script>
-
 </body>
 </html>
 

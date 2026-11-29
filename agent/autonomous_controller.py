@@ -1,4 +1,5 @@
 
+
 import json
 import os
 import re
@@ -36,6 +37,7 @@ except ImportError:
 
 
 APPROVAL_TIMEOUT_SECONDS = 300
+MAX_AUTO_RISK_SCORE = 19
 
 
 def write_audit_log(project_path: Path, event: dict):
@@ -46,65 +48,84 @@ def write_audit_log(project_path: Path, event: dict):
     event["timestamp"] = datetime.now().isoformat()
 
     with log_file.open("a", encoding="utf-8") as file:
-        file.write(json.dumps(event, ensure_ascii=False) + "\n")
+        file.write(json.dumps(event, ensure_ascii=False, default=str) + "\n")
 
 
 def rollback_repairs(project_path: Path, repairs: list):
+    root = project_path.resolve()
+
     for repair in reversed(repairs):
-        backup = (project_path / repair["backup"]).resolve()
-        target = (project_path / repair["file"]).resolve()
+        try:
+            backup = (root / repair["backup"]).resolve()
+            target = (root / repair["file"]).resolve()
 
-        if not backup.is_relative_to(project_path):
-            continue
+            if not backup.is_relative_to(root):
+                continue
 
-        if not target.is_relative_to(project_path):
-            continue
+            if not target.is_relative_to(root):
+                continue
 
-        if backup.is_file():
-            temporary = target.with_name(target.name + ".restore")
-            temporary.write_bytes(backup.read_bytes())
-            os.replace(temporary, target)
+            if backup.is_file():
+                temporary = target.with_name(target.name + ".restore")
+                temporary.write_bytes(backup.read_bytes())
+                os.replace(temporary, target)
+
+                write_audit_log(root, {
+                    "event": "rollback_completed",
+                    "file": repair["file"]
+                })
+
+        except (KeyError, OSError, ValueError) as error:
+            write_audit_log(root, {
+                "event": "rollback_failed",
+                "error": str(error)
+            })
+
 
 
 def assess_repair_risk(original_code: str, corrected_code: str) -> dict:
-    original_symbols = set(
-        re.findall(
-            r"^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)|"
-            r"^\s*class\s+([A-Za-z_]\w*)",
-            original_code,
-            re.MULTILINE
-        )
+    original_matches = re.findall(
+        r"^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)|"
+        r"^\s*class\s+([A-Za-z_]\w*)",
+        original_code,
+        re.MULTILINE
     )
 
-    corrected_symbols = set(
-        re.findall(
-            r"^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)|"
-            r"^\s*class\s+([A-Za-z_]\w*)",
-            corrected_code,
-            re.MULTILINE
-        )
+    corrected_matches = re.findall(
+        r"^\s*(?:async\s+)?def\s+([A-Za-z_]\w*)|"
+        r"^\s*class\s+([A-Za-z_]\w*)",
+        corrected_code,
+        re.MULTILINE
     )
 
     original_symbols = {
-        name for pair in original_symbols for name in pair if name
+        name for pair in original_matches for name in pair if name
     }
 
     corrected_symbols = {
-        name for pair in corrected_symbols for name in pair if name
+        name for pair in corrected_matches for name in pair if name
     }
 
     removed_symbols = sorted(original_symbols - corrected_symbols)
 
+    # Character-level similarity handles small syntax fixes better.
     similarity = difflib.SequenceMatcher(
         None,
-        original_code.splitlines(),
-        corrected_code.splitlines()
+        original_code,
+        corrected_code
     ).ratio()
 
     risk_score = round((1 - similarity) * 100)
 
     if removed_symbols:
         risk_score = min(100, risk_score + 60)
+
+    syntax_valid = True
+    try:
+        compile(corrected_code, "<autofix_preview>", "exec")
+    except (SyntaxError, ValueError, TypeError):
+        syntax_valid = False
+        risk_score = 100
 
     if risk_score < 20:
         risk_level = "Low"
@@ -126,9 +147,15 @@ def assess_repair_risk(original_code: str, corrected_code: str) -> dict:
         "risk_level": risk_level,
         "similarity_percent": round(similarity * 100, 2),
         "removed_functions_or_classes": removed_symbols,
-        "safe_to_apply": risk_score < 50 and not removed_symbols,
+        "syntax_valid": syntax_valid,
+        "safe_to_apply": (
+            syntax_valid
+            and risk_score < 50
+            and not removed_symbols
+        ),
         "patch_preview": "\n".join(diff)
     }
+
 
 
 def wait_for_human_approval(file_path: str, risk: dict) -> dict:
@@ -166,10 +193,7 @@ def wait_for_human_approval(file_path: str, risk: dict) -> dict:
 
         if current_status == "approved":
             if consume_approval():
-                record_history(
-                    "approval_consumed",
-                    {"file": file_path}
-                )
+                record_history("approval_consumed", {"file": file_path})
                 return {
                     "status": "approved",
                     "message": "Human approval received."
@@ -189,11 +213,7 @@ def wait_for_human_approval(file_path: str, risk: dict) -> dict:
         time.sleep(0.5)
 
     reject_repair()
-
-    record_history(
-        "approval_timeout",
-        {"file": file_path}
-    )
+    record_history("approval_timeout", {"file": file_path})
 
     return {
         "status": "timeout",
@@ -201,7 +221,12 @@ def wait_for_human_approval(file_path: str, risk: dict) -> dict:
     }
 
 
-def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
+def run_autofix(
+    project_path: str,
+    max_attempts: int = 3,
+    unattended: bool = True
+) -> dict:
+
     root = Path(project_path).resolve()
 
     if not root.is_dir():
@@ -216,6 +241,12 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
             "message": "max_attempts must be between 1 and 5."
         }
 
+    if not isinstance(unattended, bool):
+        return {
+            "status": "error",
+            "message": "unattended must be True or False."
+        }
+
     if is_kill_switch_active():
         return {
             "status": "blocked",
@@ -224,6 +255,12 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
     for attempt in range(1, max_attempts + 1):
         print(f"\nAutoFix Attempt {attempt}/{max_attempts}")
+
+        if is_kill_switch_active():
+            return {
+                "status": "blocked",
+                "message": "Emergency Kill Switch is active."
+            }
 
         issues = detect_bugs(str(root))
 
@@ -242,6 +279,8 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                 "issues": [],
                 "analysis": [],
                 "repairs": [],
+                "risk_assessments": [],
+                "patch_previews": [],
                 "sandbox": None
             }
 
@@ -283,6 +322,7 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
         risk_assessments = []
 
         for item in analyses:
+
             if is_kill_switch_active():
                 rollback_repairs(root, applied_repairs)
                 return {
@@ -308,13 +348,38 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                     "message": "Gemini response is missing file or corrected code."
                 }
 
-            target = (root / file_path).resolve()
+            relative_path = Path(file_path)
+
+            if relative_path.is_absolute() or ".." in relative_path.parts:
+                rollback_repairs(root, applied_repairs)
+                return {
+                    "status": "repair_rejected",
+                    "message": "Invalid repair file path."
+                }
+
+            unresolved_target = root / relative_path
+
+            if unresolved_target.is_symlink():
+                rollback_repairs(root, applied_repairs)
+                return {
+                    "status": "repair_rejected",
+                    "message": "Symbolic link repair is not permitted."
+                }
+
+            target = unresolved_target.resolve()
 
             if not target.is_relative_to(root) or not target.is_file():
                 rollback_repairs(root, applied_repairs)
                 return {
                     "status": "repair_rejected",
                     "message": "Invalid repair file path."
+                }
+
+            if target.suffix.lower() != ".py":
+                rollback_repairs(root, applied_repairs)
+                return {
+                    "status": "repair_rejected",
+                    "message": "Only Python files can be repaired."
                 }
 
             try:
@@ -338,6 +403,19 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                     lines = lines[:-1]
 
                 corrected_code = "\n".join(lines)
+
+            # Validate proposed Python code before risk assessment.
+            try:
+                compile(corrected_code, str(target), "exec")
+            except SyntaxError as error:
+                rollback_repairs(root, applied_repairs)
+                return {
+                    "status": "repair_rejected",
+                    "message": (
+                        f"Gemini proposed invalid Python code: {error}"
+                    ),
+                    "file": file_path
+                }
 
             risk = assess_repair_risk(
                 original_code,
@@ -378,7 +456,6 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
             if not risk["safe_to_apply"]:
                 rollback_repairs(root, applied_repairs)
-
                 record_history("repair_blocked_high_risk", risk_record)
 
                 return {
@@ -394,8 +471,46 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                     "attempts": attempt
                 }
 
-            # Human approval is mandatory before apply_repair().
-            approval = wait_for_human_approval(file_path, risk)
+            # Unattended mode only permits strictly low-risk changes.
+            if unattended:
+                if (
+                    risk["risk_level"] != "Low"
+                    or risk["risk_score"] > MAX_AUTO_RISK_SCORE
+                ):
+                    rollback_repairs(root, applied_repairs)
+                    record_history(
+                        "unattended_repair_blocked",
+                        risk_record
+                    )
+
+                    return {
+                        "status": "repair_rejected",
+                        "message": (
+                            "Unattended mode only permits repairs "
+                            f"with risk score <= {MAX_AUTO_RISK_SCORE}. "
+                            "This repair requires manual review."
+                        ),
+                        "issues": issues,
+                        "analysis": analyses,
+                        "risk_assessments": risk_assessments,
+                        "patch_previews": patch_previews,
+                        "attempts": attempt
+                    }
+
+                approval = {
+                    "status": "approved",
+                    "message": "Eligible low-risk unattended repair."
+                }
+
+                record_history(
+                    "unattended_low_risk_approved",
+                    risk_record
+                )
+
+                print("Low-risk unattended repair eligible.")
+
+            else:
+                approval = wait_for_human_approval(file_path, risk)
 
             if approval.get("status") != "approved":
                 rollback_repairs(root, applied_repairs)
@@ -420,7 +535,7 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
                     "message": "Emergency Kill Switch is active."
                 }
 
-            print(f"Approval received. Applying repair to {file_path}...")
+            print(f"Applying repair to {file_path}...")
 
             result = apply_repair(
                 str(root),
@@ -515,9 +630,7 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
             return {
                 "status": "success",
-                "message": (
-                    "Bugs repaired and Docker validation passed."
-                ),
+                "message": "Bugs repaired and Docker validation passed.",
                 "attempts": attempt,
                 "issues": issues,
                 "analysis": analyses,
@@ -529,10 +642,7 @@ def run_autofix(project_path: str, max_attempts: int = 3) -> dict:
 
         rollback_repairs(root, applied_repairs)
 
-        print(
-            "Some syntax issues remain. "
-            "Original files restored."
-        )
+        print("Some syntax issues remain. Original files restored.")
 
     return {
         "status": "failed",
@@ -545,7 +655,7 @@ if __name__ == "__main__":
     print("Starting AutoFix AI Autonomous Controller...\n")
 
     print(json.dumps(
-        run_autofix("demo_project"),
-        indent=4
+        run_autofix("demo_project", unattended=False),
+        indent=4,
+        default=str
     ))
-
