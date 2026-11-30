@@ -1,5 +1,7 @@
 
 import threading
+import subprocess
+import os
 import io
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -180,6 +182,53 @@ def kill_switch_deactivate():
 @app.route("/history", methods=["GET"])
 def repair_history():
     return jsonify({"history": get_repair_history()})
+
+
+@app.route("/health", methods=["GET"])
+def health():
+    try:
+        from dotenv import load_dotenv
+        load_dotenv()
+    except Exception:
+        pass
+
+    gemini_configured = bool(os.getenv("GEMINI_API_KEY"))
+
+    docker_status = "disconnected"
+    docker_image = False
+    docker_detail = ""
+    try:
+        info = subprocess.run(
+            ["docker", "info", "--format", "{{.ServerVersion}}"],
+            capture_output=True, text=True, timeout=10
+        )
+        if info.returncode == 0 and info.stdout.strip():
+            docker_status = "connected"
+            docker_detail = "Docker " + info.stdout.strip()
+            img = subprocess.run(
+                ["docker", "image", "inspect", "autofix-ai-runner:latest"],
+                capture_output=True, text=True, timeout=10
+            )
+            docker_image = img.returncode == 0
+        else:
+            docker_detail = "Docker daemon not reachable"
+    except FileNotFoundError:
+        docker_detail = "Docker CLI not installed"
+    except subprocess.TimeoutExpired:
+        docker_detail = "Docker check timed out"
+    except Exception as exc:
+        docker_detail = "Docker check failed: " + str(exc)
+
+    return jsonify({
+        "gemini": {"api_key_configured": gemini_configured},
+        "docker": {
+            "status": docker_status,
+            "image_available": docker_image,
+            "detail": docker_detail,
+        },
+        "safety_controller": {"loaded": True},
+        "kill_switch": {"active": is_kill_switch_active()},
+    })
 
 
 if __name__ == "__main__":

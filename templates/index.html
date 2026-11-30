@@ -1,529 +1,428 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AutoFix AI | Autonomous Recovery Platform</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoFix AI | Autonomous Recovery</title>
 <style>
-:root {
-  --bg:#090d18; --panel:#111827; --panel2:#151e30;
-  --line:#243149; --text:#edf3ff; --muted:#8c9bb5;
-  --cyan:#42d9e8; --blue:#638bff; --green:#39d99a;
-  --red:#ff647c; --yellow:#ffc66d; --purple:#a78bfa;
-}
+:root{--bg:#070d18;--panel:#0d1627;--panel2:#101c31;--line:#1b2b47;--txt:#e8eefc;--mut:#8a9bb8;--blue:#3b82f6;--cyan:#22d3ee;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 15% 0%,#17284b 0%,transparent 42%),var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
-button{font:inherit;cursor:pointer}
-.app{display:flex;min-height:100vh}
-.sidebar{width:245px;background:rgba(10,16,29,.92);border-right:1px solid var(--line);padding:25px 17px;display:flex;flex-direction:column;flex-shrink:0}
-.brand{display:flex;align-items:center;gap:12px;padding:4px 8px 30px}
-.logo{height:40px;width:40px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));display:grid;place-items:center;color:#07111f;font-size:21px;font-weight:900;box-shadow:0 0 25px #42d9e844}
-.brand h2{font-size:17px;margin:0;letter-spacing:-.5px}
-.brand small{display:block;color:var(--muted);font-size:10px;margin-top:4px;letter-spacing:1.4px}
-.nav-label{font-size:10px;color:#65748d;font-weight:700;letter-spacing:1.5px;padding:14px 10px 9px}
-.nav-item{padding:11px 12px;border-radius:9px;color:#9eacc4;font-size:13px;margin:3px 0;display:flex;gap:12px;align-items:center}
-.nav-item.active{background:linear-gradient(90deg,#233d62,#172943);color:#eaf8ff;border:1px solid #315477}
-.nav-item span:first-child{font-size:16px;width:18px;text-align:center}
-.sidebar-bottom{margin-top:auto}
-.connection{background:#111e2c;border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:18px}
-.connection strong{font-size:12px}
-.connection p{font-size:11px;color:var(--muted);margin:8px 0 0}
-.dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--green)}
-.main{flex:1;min-width:0;padding:27px 34px 40px;max-width:1600px;margin:auto;width:100%}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:27px}
-.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:2px;font-weight:700}
-h1{font-size:25px;margin:7px 0 5px;letter-spacing:-.8px}
-.subtitle{font-size:12px;color:var(--muted)}
-.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.pill{border:1px solid var(--line);background:#121b2b;padding:9px 12px;border-radius:9px;font-size:11px;color:#c2cee0}
-.pill .dot{width:6px;height:6px}
-.panel{background:linear-gradient(145deg,rgba(20,31,49,.96),rgba(14,23,38,.96));border:1px solid var(--line);border-radius:15px;padding:19px;box-shadow:0 12px 35px #0002}
-.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
-.panel-head h3{font-size:13px;margin:0;font-weight:700}
-.panel-head small{font-size:10px;color:var(--muted)}
-.grid{display:grid;gap:15px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:17px}
-.stat{padding:17px 18px;position:relative;overflow:hidden}
-.stat:after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;right:-25px;top:-30px;background:var(--glow,#42d9e8);opacity:.08;filter:blur(3px)}
-.stat-label{font-size:11px;color:var(--muted)}
-.stat-value{font-size:27px;font-weight:800;margin:12px 0 5px;letter-spacing:-1px}
-.stat-note{font-size:10px;color:#8495b1}
-.stat-icon{float:right;font-size:18px}
-.content-grid{grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);margin-bottom:16px}
-.mode-switch{display:flex;gap:8px;flex-wrap:wrap}
-.btn{border:1px solid var(--line);background:#182338;color:#c6d4e9;padding:10px 14px;border-radius:9px;font-size:11px;font-weight:700;transition:.2s}
-.btn:hover{filter:brightness(1.2);transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(110deg,#2679d9,#3c9edb);border-color:#419ce1;color:white}
-.btn.manual{background:linear-gradient(110deg,#7354c9,#9570ed);border-color:#9c7bf2;color:white}
-.btn.danger{background:#3a1c2a;border-color:#8d354c;color:#ff9aaa}
-.btn.success{background:#12382f;border-color:#26775d;color:#70e9b5}
-.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
-.agent-card{position:relative;overflow:hidden}
-.agent-card:before{content:"";position:absolute;right:-90px;top:-110px;width:250px;height:250px;border-radius:50%;border:1px solid #3c789933;box-shadow:0 0 0 25px #3c78990b,0 0 0 55px #3c789907}
-.agent-status{display:flex;align-items:center;gap:10px;margin:13px 0 18px}
-.status-orb{width:12px;height:12px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green)}
-.status-orb.busy{background:var(--yellow);box-shadow:0 0 18px var(--yellow);animation:pulse 1.2s infinite}
-.status-orb.off{background:#65748d;box-shadow:none}
-@keyframes pulse{50%{opacity:.35}}
-.status-title{font-size:18px;font-weight:800}
-.status-desc{font-size:11px;color:var(--muted);margin-top:4px}
-.agent-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
-.mode-label{font-size:10px;color:var(--muted);margin-bottom:9px}
-.health-list{display:grid;gap:13px}
-.health-row{display:flex;align-items:center;justify-content:space-between;font-size:11px}
-.health-name{color:#c2cde0;display:flex;align-items:center;gap:9px}
-.health-state{font-size:10px;color:var(--muted)}
-.health-state.good{color:var(--green)}
-.health-state.warn{color:var(--yellow)}
-.health-state.bad{color:var(--red)}
-.health-icon{width:27px;height:27px;border-radius:8px;background:#202d42;display:grid;place-items:center}
-.progress{height:5px;background:#26334a;border-radius:9px;overflow:hidden;margin-top:8px}
-.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--blue));border-radius:9px;transition:width .3s}
-.risk-box{display:flex;align-items:center;gap:18px}
-.risk-ring{height:92px;width:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--green) 0deg,#27364d 0deg);position:relative;flex-shrink:0}
-.risk-ring:before{content:"";position:absolute;inset:7px;background:#121d2e;border-radius:50%}
-.risk-number{z-index:1;font-size:21px;font-weight:800}
-.risk-details strong{font-size:15px}
-.risk-details p{font-size:10px;color:var(--muted);line-height:1.6;margin:6px 0}
-.log-box{height:235px;overflow:auto;background:#080e19;border:1px solid #1c2a40;border-radius:10px;padding:12px;font-family:"DM Mono",monospace;font-size:10px}
-.log-line{display:flex;gap:10px;padding:5px 0;border-bottom:1px solid #ffffff08;line-height:1.5;overflow-wrap:anywhere}
-.log-time{color:#60718d;white-space:nowrap}
-.log-msg{color:#b8c8de}
-.log-line.error .log-msg{color:#ff8194}
-.log-line.success .log-msg{color:#5de2a8}
-.log-line.warning .log-msg{color:#ffd17c}
-.empty{color:#61728d;text-align:center;padding:30px 10px;font-size:11px}
-.approval-box{border:1px solid #755a32;background:#30271a55;border-radius:11px;padding:14px;margin-top:12px}
-.approval-box strong{font-size:12px;color:var(--yellow)}
-.approval-box p{font-size:11px;color:#c7b99e;line-height:1.6}
-.approval-actions{display:flex;gap:8px}
-.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.code-card{min-width:0}
-.code-title{font-size:10px;color:var(--muted);margin-bottom:8px}
-.code-content{background:#080e19;border:1px solid #243149;border-radius:9px;padding:12px;min-height:110px;max-height:230px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:10px/1.7 "DM Mono",monospace;color:#a9c6e8}
-.tag{font-size:9px;padding:5px 8px;border-radius:20px;background:#1e3043;color:#8fe5ee}
-.bottom-grid{grid-template-columns:1fr 1fr}
-.footer{margin-top:23px;padding-top:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;color:#65748d;font-size:10px}
-.toast{position:fixed;right:22px;bottom:22px;background:#17263a;border:1px solid #3c5878;padding:13px 17px;border-radius:10px;font-size:12px;box-shadow:0 10px 30px #0008;display:none;z-index:10;max-width:340px}
-.toast.show{display:block;animation:fade .2s}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(max-width:1050px){.sidebar{width:190px}.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
-@media(max-width:700px){.sidebar{display:none}.main{padding:20px 14px}.topbar{align-items:flex-start;flex-direction:column}h1{font-size:21px}.bottom-grid{grid-template-columns:1fr}.code-grid{grid-template-columns:1fr}.footer{flex-direction:column}}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Segoe UI,Inter,Arial,sans-serif;display:flex;min-height:100vh}
+aside{width:290px;background:#08101f;border-right:1px solid var(--line);padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.logo{display:flex;gap:12px;align-items:center;margin-bottom:28px}
+.logo b{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:22px}
+.logo h1{font-size:20px;margin:0}.logo small{color:var(--mut);letter-spacing:2px;font-size:11px}
+.grp{color:var(--mut);font-size:11px;letter-spacing:2px;margin:18px 8px 8px}
+.nav-item{padding:13px 14px;border-radius:10px;cursor:pointer;color:#b6c4de;margin-bottom:4px;border:1px solid transparent;user-select:none}
+.nav-item:hover{background:#0f1c33}
+.nav-item.active{background:#12295a;border-color:#27458a;color:#fff}
+.sidefoot{margin-top:auto;font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:10px;padding:12px}
+main{flex:1;padding:32px 44px;max-width:1500px}
+header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}
+.eyebrow{color:var(--cyan);letter-spacing:3px;font-size:12px;font-weight:700}
+header h2{font-size:34px;margin:6px 0}
+header p{color:var(--mut);margin:0}
+.pill{display:inline-block;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:14px;margin-left:8px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--mut)}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}.mut{color:var(--mut)}
+.dot.ok{background:var(--green)}.dot.bad{background:var(--red)}.dot.warn{background:var(--amber)}
+.grid{display:grid;gap:18px;margin-bottom:18px}
+.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.6fr 1fr}.g2b{grid-template-columns:1.2fr 1fr}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card h3{margin:0 0 14px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.tag{font-size:11px;color:var(--cyan);background:#0b2a38;padding:5px 10px;border-radius:999px;font-weight:600}
+.stat .n{font-size:34px;font-weight:700;margin:10px 0 4px}
+.stat small{color:var(--mut)}
+.btn{background:#0f1c33;color:var(--txt);border:1px solid var(--line);padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:600;margin:0 8px 8px 0;font-size:14px}
+.btn:hover{border-color:#3a5ca0}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sel{background:var(--blue);border-color:var(--blue)}
+.btn.go{border-color:#166534;color:#86efac}.btn.stop{border-color:#7f1d1d;color:#fca5a5}.btn.run{background:var(--blue);border-color:var(--blue)}
+.row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #14223b;font-size:14px}
+.row:last-child{border:0}
+.big{font-size:26px;font-weight:700}
+.bar{height:6px;background:#14223b;border-radius:6px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));transition:width .4s}
+.ring{width:110px;height:110px;border-radius:50%;border:8px solid #1b2b47;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;flex:none}
+.riskwrap{display:flex;gap:22px;align-items:center}
+pre,.term{background:#040913;border:1px solid var(--line);border-radius:10px;padding:14px;font-family:Consolas,monospace;font-size:13px;overflow:auto;margin:0;white-space:pre-wrap;word-break:break-word}
+.term{min-height:260px;max-height:420px}
+.empty{color:var(--mut);text-align:center;padding:26px 10px;font-size:14px}
+.diffadd{color:#86efac;background:#052e16;display:block}.diffdel{color:#fca5a5;background:#3b0a0a;display:block}.diffhdr{color:var(--cyan);display:block}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.two h4{margin:0 0 8px;font-size:13px;color:var(--mut)}
+#toast{position:fixed;right:24px;bottom:24px;background:#12295a;border:1px solid #27458a;padding:14px 18px;border-radius:10px;display:none;max-width:420px;z-index:9}
+.hist{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px;font-size:13px}
+ul.exp{margin:0;padding-left:18px;color:var(--mut);font-size:14px;line-height:1.7}
+footer{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;border-top:1px solid var(--line);padding-top:16px;margin-top:10px}
+.hide{display:none!important}
+@media(max-width:1100px){.g4{grid-template-columns:1fr 1fr}.g2,.g2b{grid-template-columns:1fr}aside{display:none}main{padding:20px}}
 </style>
 </head>
 <body>
-<div class="app">
-<aside class="sidebar">
-  <div class="brand">
-    <div class="logo">A</div>
-    <div><h2>AutoFix AI</h2><small>AGENTWARE 2026</small></div>
-  </div>
-  <div class="nav-label">WORKSPACE</div>
-  <div class="nav-item active"><span>▦</span> Overview</div>
-  <div class="nav-item"><span>⌘</span> Autonomous Agent</div>
-  <div class="nav-item"><span>⌁</span> Repair Activity</div>
-  <div class="nav-item"><span>◈</span> Risk & Safety</div>
-  <div class="nav-item"><span>▤</span> Execution Logs</div>
-  <div class="nav-label">SYSTEM</div>
-  <div class="nav-item"><span>⬡</span> Sandbox Monitor</div>
-  <div class="nav-item"><span>⛨</span> Security Controls</div>
-  <div class="sidebar-bottom">
-    <div class="connection">
-      <strong><span class="dot"></span>Local Environment</strong>
-      <p>AutoFix AI control panel<br>Connected to local agent API</p>
-    </div>
-    <div style="padding:15px 8px 0;color:#65748d;font-size:10px">VERSION 1.0 · DEVELOPER WORKFLOW</div>
-  </div>
+<aside>
+  <div class="logo"><b>A</b><div><h1>AutoFix AI</h1><small>AGENTWARE 2026</small></div></div>
+  <div class="grp">WORKSPACE</div>
+  <div class="nav-item active" data-view="overview">▦ Overview</div>
+  <div class="nav-item" data-view="agent">⌘ Autonomous Agent</div>
+  <div class="nav-item" data-view="repair">✎ Repair Activity</div>
+  <div class="nav-item" data-view="risk">◆ Risk &amp; Safety</div>
+  <div class="nav-item" data-view="logs">☰ Execution Logs</div>
+  <div class="grp">SYSTEM</div>
+  <div class="nav-item" data-view="sandbox">⬡ Sandbox Monitor</div>
+  <div class="nav-item" data-view="security">⛨ Security Controls</div>
+  <div class="sidefoot"><span class="dot ok" id="sideDot"></span><b>Local Environment</b><br>AutoFix AI control panel<br><span id="sideTxt">Connecting…</span><br><br>VERSION 1.0 · DEVELOPER WORKFLOW</div>
 </aside>
 
-<main class="main">
-  <header class="topbar">
-    <div>
-      <div class="eyebrow">AUTONOMOUS DEVELOPER WORKFLOW</div>
-      <h1>Command Center</h1>
-      <div class="subtitle">Monitor, analyze and recover software issues with AI-assisted automation.</div>
-    </div>
-    <div class="top-right">
-      <div class="pill"><span class="dot"></span><span id="connectionText">Checking connection...</span></div>
-      <div class="pill" id="clock">--:--:--</div>
-    </div>
-  </header>
+<main>
+<header>
+  <div>
+    <div class="eyebrow">AUTONOMOUS DEVELOPER WORKFLOW</div>
+    <h2 id="title">Command Center</h2>
+    <p id="subtitle">Monitor, analyze and recover software issues with AI-assisted automation.</p>
+  </div>
+  <div><span class="pill"><span class="dot" id="apiDot"></span><span id="apiTxt">Connecting…</span></span><span class="pill" id="clock">--:--:--</span></div>
+</header>
 
-  <section class="grid stats">
-    <div class="panel stat" style="--glow:#42d9e8">
-      <span class="stat-icon">⌕</span><div class="stat-label">Files Scanned</div>
-      <div class="stat-value" id="filesScanned">--</div><div class="stat-note">Latest execution data</div>
-    </div>
-    <div class="panel stat" style="--glow:#ffc66d">
-      <span class="stat-icon">⚠</span><div class="stat-label">Issues Detected</div>
-      <div class="stat-value" id="issuesDetected">--</div><div class="stat-note">Detected by the agent</div>
-    </div>
-    <div class="panel stat" style="--glow:#39d99a">
-      <span class="stat-icon">✓</span><div class="stat-label">Repairs Applied</div>
-      <div class="stat-value" id="repairsApplied">--</div><div class="stat-note">Confirmed repair results</div>
-    </div>
-    <div class="panel stat" style="--glow:#a78bfa">
-      <span class="stat-icon">◉</span><div class="stat-label">Tests Passed</div>
-      <div class="stat-value" id="testsPassed">--</div><div class="stat-note">Sandbox validation result</div>
-    </div>
-  </section>
-
-  <section class="grid content-grid">
-    <div class="panel agent-card">
-      <div class="panel-head"><h3>Autonomous Agent</h3><span class="tag" id="modeTag">UNATTENDED MODE</span></div>
-      <div class="agent-status">
-        <div class="status-orb off" id="statusOrb"></div>
-        <div><div class="status-title" id="agentStatus">Initializing...</div><div class="status-desc" id="agentMessage">Connecting to the AutoFix controller</div></div>
-      </div>
-      <div class="mode-label">EXECUTION MODE</div>
-      <div class="mode-switch">
-        <button class="btn primary" id="unattendedBtn" onclick="startAgent('unattended')">⚡ Unattended Run</button>
-        <button class="btn" id="manualBtn" onclick="startAgent('manual')">✋ Manual Approval</button>
-      </div>
-      <div class="agent-actions">
-        <button class="btn danger" id="killBtn" onclick="activateKill()">■ Emergency Stop</button>
-        <button class="btn success" id="releaseBtn" onclick="deactivateKill()">▶ Resume Agent</button>
-        <button class="btn" onclick="refreshAll()">↻ Refresh</button>
-      </div>
-      <div id="approvalArea"></div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-head"><h3>System Health</h3><small>Live API checks</small></div>
-      <div class="health-list">
-        <div class="health-row"><div class="health-name"><span class="health-icon">✧</span> Gemini AI</div><span class="health-state" id="geminiHealth">Not verified</span></div>
-        <div class="health-row"><div class="health-name"><span class="health-icon">⬡</span> Docker Sandbox</div><span class="health-state" id="dockerHealth">Not verified</span></div>
-        <div class="health-row"><div class="health-name"><span class="health-icon">⛨</span> Safety Controller</div><span class="health-state good">Controller loaded</span></div>
-        <div class="health-row"><div class="health-name"><span class="health-icon">⏻</span> Kill Switch</div><span class="health-state" id="killHealth">Checking...</span></div>
-      </div>
-      <div style="margin-top:22px">
-        <div class="panel-head"><h3>Execution Progress</h3><small id="progressLabel">Idle</small></div>
-        <div class="progress"><span id="progressBar"></span></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="grid bottom-grid">
-    <div class="panel">
-      <div class="panel-head"><h3>Repair Risk Assessment</h3><span class="tag">SAFETY ENGINE</span></div>
-      <div class="risk-box">
-        <div class="risk-ring" id="riskRing"><div class="risk-number" id="riskNumber">--</div></div>
-        <div class="risk-details"><strong id="riskLevel">Awaiting analysis</strong><p id="riskDescription">Risk information will appear here after an agent execution.</p></div>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-head"><h3>Latest Execution</h3><small id="resultStatus">No run yet</small></div>
-      <div id="resultSummary" class="empty">Start an agent run to see the execution summary.</div>
-    </div>
-  </section>
-
-  <section class="panel" style="margin-top:16px">
-    <div class="panel-head"><h3>Code Repair Preview</h3><span class="tag">BEFORE / AFTER</span></div>
-    <div id="patchArea" class="empty">No repair preview available yet. A code change will appear here when the agent returns a patch preview.</div>
-  </section>
-
-  <section class="panel" style="margin-top:16px">
-    <div class="panel-head"><h3>Live Execution Terminal</h3><small id="logCount">0 events</small></div>
-    <div class="log-box" id="logBox"><div class="empty">Waiting for agent activity...</div></div>
-  </section>
-
-  <footer class="footer">
-    <span>AutoFix AI · Autonomous Code Debugging & Recovery</span>
-    <span>AGENTWARE 2026 · Developer Workflow</span>
-  </footer>
-</main>
+<!-- STATS -->
+<div class="grid g4" data-views="overview">
+  <div class="card stat"><div class="mut">Files Scanned</div><div class="n" id="sFiles">—</div><small id="sFilesN">Latest execution data</small></div>
+  <div class="card stat"><div class="mut">Issues Detected</div><div class="n" id="sIssues">—</div><small>Detected by the agent</small></div>
+  <div class="card stat"><div class="mut">Repairs Applied</div><div class="n" id="sRepairs">—</div><small>Confirmed repair results</small></div>
+  <div class="card stat"><div class="mut">Tests Passed</div><div class="n" id="sTests">—</div><small id="sTestsN">Sandbox validation result</small></div>
 </div>
-<div class="toast" id="toast"></div>
+
+<div class="grid g2">
+  <!-- AGENT -->
+  <div class="card" data-views="overview agent">
+    <h3>Autonomous Agent <span class="tag" id="modeTag">UNATTENDED MODE</span></h3>
+    <div class="big"><span class="dot" id="runDot"></span><span id="runState">Idle</span></div>
+    <div class="mut" id="runMsg" style="margin:6px 0 18px">AutoFix AI is ready.</div>
+    <div class="mut" style="font-size:12px;margin-bottom:8px">EXECUTION MODE</div>
+    <button class="btn sel" id="mUn">⚡ Unattended Run</button>
+    <button class="btn" id="mMan">✋ Manual Approval</button><br>
+    <button class="btn run" id="bStart">▶ Start Agent</button>
+    <button class="btn stop" id="bStop">■ Emergency Stop</button>
+    <button class="btn go" id="bResume">▶ Resume Agent</button>
+    <button class="btn" id="bRefresh">↻ Refresh</button>
+  </div>
+  <!-- HEALTH -->
+  <div class="card" data-views="overview agent sandbox">
+    <h3>System Health <span class="mut" style="font-size:12px;font-weight:400">Live API checks</span></h3>
+    <div class="row"><span>Gemini AI</span><span id="hGem" class="mut">Checking…</span></div>
+    <div class="row"><span>Docker Sandbox</span><span id="hDock" class="mut">Checking…</span></div>
+    <div class="row"><span>Safety Controller</span><span id="hSafe" class="mut">Checking…</span></div>
+    <div class="row"><span>Kill Switch</span><span id="hKill" class="mut">Checking…</span></div>
+    <h3 style="margin-top:20px">Execution Progress <span class="mut" id="progTxt" style="font-size:13px;font-weight:400">Idle</span></h3>
+    <div class="bar"><i id="progBar"></i></div>
+  </div>
+</div>
+
+<div class="grid g2b">
+  <!-- RISK -->
+  <div class="card" data-views="overview risk">
+    <h3>Repair Risk Assessment <span class="tag">SAFETY ENGINE</span></h3>
+    <div id="riskBox"><div class="riskwrap"><div class="ring">--</div><div><div class="big">Awaiting analysis</div><div class="mut">Risk information will appear here after an agent execution.</div></div></div></div>
+  </div>
+  <!-- LATEST -->
+  <div class="card" data-views="overview repair">
+    <h3>Latest Execution <span class="mut" id="latTag" style="font-size:13px;font-weight:400">No run yet</span></h3>
+    <div id="latBox" class="empty">Start an agent run to see the execution summary.</div>
+  </div>
+</div>
+
+<!-- PREVIEW -->
+<div class="card grid-item" data-views="overview repair" style="margin-bottom:18px">
+  <h3>Code Repair Preview <span class="tag">BEFORE / AFTER</span></h3>
+  <div id="prevBox" class="empty">No repair preview available yet. A code change will appear here when the agent returns a patch preview.</div>
+</div>
+
+<!-- APPROVAL -->
+<div class="card" data-views="risk security" style="margin-bottom:18px">
+  <h3>Human Approval <span class="tag">SAFETY GATE</span></h3>
+  <p class="mut" style="margin-top:0">When a repair needs a human decision, approve to apply it or reject to keep the original file unchanged. The backend enforces the rules; these buttons only send your decision.</p>
+  <button class="btn go" id="bApprove">✔ Approve Repair</button>
+  <button class="btn stop" id="bReject">✖ Reject Repair</button>
+  <pre id="apprBox" style="margin-top:10px">Waiting for status…</pre>
+</div>
+
+<!-- SANDBOX -->
+<div class="card" data-views="overview sandbox" style="margin-bottom:18px">
+  <h3>Sandbox Monitor <span class="tag">DOCKER</span></h3>
+  <div class="row"><span>Docker daemon</span><span id="sbDaemon" class="mut">Checking…</span></div>
+  <div class="row"><span>Image autofix-ai-runner:latest</span><span id="sbImage" class="mut">Checking…</span></div>
+  <div class="row"><span>Last validation</span><span id="sbResult" class="mut">Not run</span></div>
+  <pre id="sbOut" style="margin-top:12px">No sandbox output yet.</pre>
+</div>
+
+<!-- HISTORY -->
+<div class="card" data-views="repair" style="margin-bottom:18px">
+  <h3>Repair History <span class="mut" id="histN" style="font-size:13px;font-weight:400"></span></h3>
+  <div id="histBox" class="empty">Loading history…</div>
+</div>
+
+<!-- SECURITY -->
+<div class="card" data-views="overview security" style="margin-bottom:18px">
+  <h3>Security Controls <span class="tag">PROTECTION</span></h3>
+  <ul class="exp">
+    <li><b>Emergency Stop</b>: activates the Kill Switch. New repair runs are blocked (HTTP 423) while it is active.</li>
+    <li><b>Resume Agent</b>: deactivates the Kill Switch so new runs can start again.</li>
+    <li><b>Approve / Reject</b>: your decision on a pending repair. Reject keeps the original file unchanged.</li>
+    <li><b>Backup &amp; Rollback</b>: a backup is made before each repair; failed validation restores the original.</li>
+    <li><b>Sandbox</b>: validation runs in Docker with no network, read-only mount, memory/CPU limits.</li>
+  </ul>
+  <div class="row" style="margin-top:10px"><span>Kill Switch state</span><span id="secKill" class="mut">Checking…</span></div>
+</div>
+
+<!-- TERMINAL -->
+<div class="card" data-views="overview agent logs" style="margin-bottom:18px">
+  <h3>Live Execution Terminal <span class="mut" id="logN" style="font-size:13px;font-weight:400">0 events</span></h3>
+  <div class="term" id="term"><div class="empty">No execution events reported yet.</div></div>
+</div>
+
+<footer><span>AutoFix AI · Autonomous Code Debugging &amp; Recovery</span><span>AGENTWARE 2026 · Developer Workflow</span></footer>
+</main>
+<div id="toast"></div>
 
 <script>
-let busy = false;
-let lastStatus = null;
-let killActive = false;
-let approvalVisible = false;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let mode = 'unattended', view = 'overview', lastRunning = false;
 
-function toast(message) {
-  const el = document.getElementById("toast");
-  el.textContent = message;
-  el.classList.add("show");
-  setTimeout(() => el.classList.remove("show"), 3200);
-}
-
-async function api(url, options = {}) {
-  const response = await fetch(url, {
-    headers: {"Content-Type":"application/json"},
-    ...options
-  });
-  let data = {};
-  try { data = await response.json(); } catch (_) {}
-  if (!response.ok) throw new Error(data.message || data.error || `Request failed (${response.status})`);
-  return data;
-}
-
-function setText(id, value) {
-  document.getElementById(id).textContent = value ?? "--";
-}
-
-function setHealth(id, text, state) {
-  const el = document.getElementById(id);
-  el.textContent = text;
-  el.className = "health-state " + (state || "");
-}
-
-function setBusy(value) {
-  busy = value;
-  document.getElementById("unattendedBtn").disabled = value || killActive;
-  document.getElementById("manualBtn").disabled = value || killActive;
-  document.getElementById("statusOrb").className = "status-orb " + (value ? "busy" : "off");
-}
-
-async function startAgent(mode) {
-  if (busy) return;
-  if (killActive) { toast("Emergency stop is active. Resume the agent first."); return; }
+async function api(path, method = 'GET', body) {
   try {
-    setBusy(true);
-    setText("agentStatus", "Starting agent...");
-    setText("agentMessage", `Preparing ${mode} execution`);
-    setText("progressLabel", "Starting");
-    document.getElementById("progressBar").style.width = "12%";
-    setText("modeTag", mode.toUpperCase() + " MODE");
-    await api("/start", {
-      method:"POST",
-      body:JSON.stringify({mode})
-    });
-    toast(`${mode === "unattended" ? "Unattended" : "Manual"} run started.`);
-    refreshAll();
-  } catch (error) {
-    setBusy(false);
-    toast(error.message);
-    setText("agentStatus", "Unable to start");
-    setText("agentMessage", error.message);
-  }
+    const r = await fetch(path, { method, headers: {'Content-Type':'application/json'}, body: body ? JSON.stringify(body) : undefined });
+    let data = null; try { data = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, data };
+  } catch (e) { return { ok: false, status: 0, data: null }; }
 }
-
-async function activateKill() {
-  try {
-    const data = await api("/kill-switch/activate", {method:"POST"});
-    killActive = true;
-    setHealth("killHealth", "ACTIVE · BLOCKING RUNS", "bad");
-    setText("agentStatus", "Emergency stop active");
-    setText("agentMessage", data.message || "New agent runs are blocked.");
-    setBusy(false);
-    toast("Emergency stop activated.");
-    refreshAll();
-  } catch (error) { toast(error.message); }
+function deepFind(o, key, d = 0) {
+  if (o == null || typeof o !== 'object' || d > 6) return undefined;
+  if (Object.prototype.hasOwnProperty.call(o, key) && o[key] != null) return o[key];
+  for (const k of Object.keys(o)) { const v = deepFind(o[k], key, d + 1); if (v !== undefined) return v; }
+  return undefined;
 }
+const first = (o, keys) => { for (const k of keys) { const v = deepFind(o, k); if (v !== undefined) return v; } return undefined; };
+const toArr = v => v == null ? [] : Array.isArray(v) ? v : [v];
+const pretty = v => typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = 'none', 4500); }
 
-async function deactivateKill() {
-  try {
-    await api("/kill-switch/deactivate", {method:"POST"});
-    killActive = false;
-    setHealth("killHealth", "INACTIVE", "good");
-    toast("Emergency stop deactivated.");
-    refreshAll();
-  } catch (error) { toast(error.message); }
+/* ---------- navigation ---------- */
+const titles = {
+  overview:['Command Center','Monitor, analyze and recover software issues with AI-assisted automation.'],
+  agent:['Autonomous Agent','Start, stop and monitor the repair agent.'],
+  repair:['Repair Activity','Latest execution, patch preview and repair history.'],
+  risk:['Risk & Safety','Risk score, reasons and human approval.'],
+  logs:['Execution Logs','Live output from the agent.'],
+  sandbox:['Sandbox Monitor','Docker status and validation results.'],
+  security:['Security Controls','Emergency stop, approvals and protections.']
+};
+function setView(v) {
+  view = v;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === v));
+  document.querySelectorAll('[data-views]').forEach(el => el.classList.toggle('hide', !el.dataset.views.split(' ').includes(v)));
+  $('title').textContent = titles[v][0]; $('subtitle').textContent = titles[v][1];
+  if (v === 'repair') loadHistory();
 }
+document.querySelectorAll('.nav-item').forEach(n => n.addEventListener('click', () => setView(n.dataset.view)));
 
-function renderLogs(logs) {
-  const box = document.getElementById("logBox");
-  const list = Array.isArray(logs) ? logs : [];
-  setText("logCount", `${list.length} events`);
-  if (!list.length) {
-    box.innerHTML = '<div class="empty">No execution events reported yet.</div>';
-    return;
-  }
-  box.innerHTML = "";
-  list.slice(-100).forEach(item => {
-    const line = document.createElement("div");
-    line.className = "log-line";
-    const time = document.createElement("span");
-    time.className = "log-time";
-    const msg = document.createElement("span");
-    msg.className = "log-msg";
-    if (typeof item === "string") {
-      time.textContent = "";
-      msg.textContent = item;
+/* ---------- mode + controls ---------- */
+$('mUn').onclick = () => { mode = 'unattended'; $('mUn').classList.add('sel'); $('mMan').classList.remove('sel'); $('modeTag').textContent = 'UNATTENDED MODE'; };
+$('mMan').onclick = () => { mode = 'manual'; $('mMan').classList.add('sel'); $('mUn').classList.remove('sel'); $('modeTag').textContent = 'MANUAL APPROVAL'; };
+$('bRefresh').onclick = () => { refreshAll(); toast('Refreshed.'); };
+$('bStart').onclick = async () => {
+  const r = await api('/start', 'POST', { unattended: mode === 'unattended', mode });
+  const msg = r.data && (r.data.message || r.data.status) || ('HTTP ' + r.status);
+  toast(r.status === 423 ? 'Blocked: Kill Switch is active. Press Resume Agent first.' : 'Start: ' + msg);
+  refreshAll();
+};
+$('bStop').onclick = async () => { const r = await api('/kill-switch/activate', 'POST'); toast('Kill Switch activated. New runs are blocked.'); refreshAll(); };
+$('bResume').onclick = async () => { const r = await api('/kill-switch/deactivate', 'POST'); toast('Kill Switch deactivated. Agent can run again.'); refreshAll(); };
+$('bApprove').onclick = async () => { const r = await api('/approve', 'POST'); toast('Approve: ' + ((r.data && (r.data.message || r.data.status)) || 'HTTP ' + r.status)); refreshAll(); };
+$('bReject').onclick = async () => { const r = await api('/reject', 'POST'); toast('Reject: ' + ((r.data && (r.data.message || r.data.status)) || 'HTTP ' + r.status)); refreshAll(); };
+
+/* ---------- renderers ---------- */
+function setHealth(id, text, cls) { const e = $(id); e.textContent = text; e.className = cls; }
+
+function renderHealth(h, k) {
+  if (!h) {
+    setHealth('hGem', 'Unavailable', 'bad'); setHealth('hDock', 'Unavailable', 'bad');
+    setHealth('sbDaemon', 'Unknown', 'warn'); setHealth('sbImage', 'Unknown', 'warn');
+  } else {
+    const gk = h.gemini && h.gemini.api_key_configured;
+    setHealth('hGem', gk ? 'API key configured (not live-tested)' : 'API key missing', gk ? 'warn' : 'bad');
+    const d = h.docker || {};
+    if (d.status === 'connected') {
+      setHealth('hDock', d.image_available ? 'Connected · image ready' : 'Connected · image missing', d.image_available ? 'ok' : 'warn');
+      setHealth('sbDaemon', 'Connected (' + (d.detail || 'running') + ')', 'ok');
+      setHealth('sbImage', d.image_available ? 'Available' : 'Not found. Build it from sandbox/Dockerfile', d.image_available ? 'ok' : 'warn');
     } else {
-      time.textContent = item.timestamp || item.time || "";
-      msg.textContent = item.message || item.event || JSON.stringify(item);
-      const level = String(item.level || item.status || "").toLowerCase();
-      if (level.includes("error") || level.includes("fail")) line.classList.add("error");
-      else if (level.includes("success") || level.includes("pass")) line.classList.add("success");
-      else if (level.includes("warn")) line.classList.add("warning");
+      setHealth('hDock', 'Unavailable: ' + (d.detail || 'not reachable'), 'bad');
+      setHealth('sbDaemon', 'Unavailable: ' + (d.detail || 'not reachable'), 'bad');
+      setHealth('sbImage', 'Cannot check (daemon down)', 'warn');
     }
-    line.append(time, msg);
-    box.appendChild(line);
-  });
-  box.scrollTop = box.scrollHeight;
-}
-
-function renderRisk(result) {
-  const assessments = result?.risk_assessments;
-  const first = Array.isArray(assessments) ? assessments[0] : assessments;
-  if (!first) return;
-  const score = Number(first.risk_score ?? first.score);
-  const level = first.risk_level || first.level || "Not reported";
-  if (Number.isFinite(score)) {
-    setText("riskNumber", `${score}`);
-    const deg = Math.max(0, Math.min(100, score)) * 3.6;
-    const color = score < 20 ? "var(--green)" : score < 50 ? "var(--yellow)" : "var(--red)";
-    document.getElementById("riskRing").style.background =
-      `conic-gradient(${color} ${deg}deg,#27364d ${deg}deg)`;
+    setHealth('hSafe', h.safety_controller && h.safety_controller.loaded ? 'Controller loaded' : 'Not loaded', h.safety_controller && h.safety_controller.loaded ? 'ok' : 'bad');
   }
-  setText("riskLevel", level);
-  setText("riskDescription", first.reason || first.explanation || "Risk score supplied by the repair risk assessment.");
+  const active = k && k.active;
+  const kt = k ? (active ? 'ACTIVE (new runs blocked)' : 'INACTIVE') : 'Unknown';
+  setHealth('hKill', kt, k ? (active ? 'bad' : 'ok') : 'warn');
+  setHealth('secKill', kt, k ? (active ? 'bad' : 'ok') : 'warn');
 }
 
-function renderResult(result) {
-  if (!result) return;
-  const status = result.status || result.message || "Execution completed";
-  setText("resultStatus", status);
-  const summary = document.getElementById("resultSummary");
-  summary.className = "";
-  summary.innerHTML = "";
-  const fields = [
-    ["Status", result.status],
-    ["Message", result.message],
-    ["Files scanned", result.files_scanned],
-    ["Issues detected", result.issues_detected],
-    ["Repairs applied", result.repairs_applied],
-    ["Tests passed", result.tests_passed]
-  ];
-  fields.forEach(([label, value]) => {
-    if (value === undefined || value === null) return;
-    const row = document.createElement("div");
-    row.style.cssText = "display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff10;font-size:11px";
-    const left = document.createElement("span");
-    left.style.color = "var(--muted)";
-    left.textContent = label;
-    const right = document.createElement("strong");
-    right.textContent = String(value);
-    row.append(left, right);
-    summary.appendChild(row);
-  });
-  renderRisk(result);
-  renderPatches(result.patch_previews);
-  const successful = String(result.status || "").toLowerCase().includes("success");
-  document.getElementById("progressBar").style.width = "100%";
-  setText("progressLabel", successful ? "Completed" : "Finished");
+function parseTests(sb) {
+  if (!sb) return null;
+  const text = pretty(sb);
+  const m = text.match(/(\d+)\s+passed/i);
+  if (m) return { n: parseInt(m[1], 10), ok: !/failed|error/i.test(text.replace(/0 failed/i, '')) };
+  return { n: null, ok: false };
 }
 
-function renderPatches(patches) {
-  const area = document.getElementById("patchArea");
-  if (!Array.isArray(patches) || !patches.length) {
-    area.className = "empty";
-    area.textContent = "No patch preview was returned by the backend for this execution.";
-    return;
+function renderRisk(root) {
+  const items = toArr(first(root, ['risk_assessments', 'risk_assessment', 'risk']));
+  if (!items.length) return;
+  const r = items[items.length - 1];
+  const score = r.risk_score ?? r.score;
+  const level = String(r.risk_level ?? r.level ?? '').toUpperCase();
+  const col = level.startsWith('LOW') ? 'var(--green)' : level.startsWith('MED') ? 'var(--amber)' : level ? 'var(--red)' : 'var(--mut)';
+  const reasons = toArr(r.reasons ?? r.reason ?? r.explanation);
+  const removed = toArr(r.removed_functions).concat(toArr(r.removed_classes)).concat(toArr(r.removed));
+  const safe = r.safe_to_apply ?? r.safe ?? r.approved;
+  $('riskBox').innerHTML =
+    '<div class="riskwrap"><div class="ring" style="border-color:' + col + ';color:' + col + '">' + esc(score ?? '--') + '</div><div>' +
+    '<div class="big" style="color:' + col + '">' + esc(level || 'UNKNOWN') + ' RISK</div>' +
+    '<div class="mut">Safe to apply: ' + (safe === undefined ? 'not reported' : (safe ? 'Yes' : 'No')) + '</div>' +
+    '<div class="mut" style="font-size:12px">Thresholds: Low &lt; 20 · Medium 20-49 · High ≥ 50 · Unattended only ≤ 19</div></div></div>' +
+    (reasons.length ? '<h4 class="mut" style="margin:16px 0 6px">Why this score</h4><ul class="exp">' + reasons.map(x => '<li>' + esc(typeof x === 'string' ? x : JSON.stringify(x)) + '</li>').join('') + '</ul>' : '') +
+    '<h4 class="mut" style="margin:14px 0 6px">Removed functions / classes</h4>' +
+    (removed.length ? '<ul class="exp">' + removed.map(x => '<li>' + esc(typeof x === 'string' ? x : JSON.stringify(x)) + '</li>').join('') + '</ul>' : '<div class="mut">None reported.</div>');
+}
+
+function renderDiff(text) {
+  return '<pre>' + String(text).split('\n').map(l => {
+    const c = l.startsWith('+++') || l.startsWith('---') || l.startsWith('@@') ? 'diffhdr' : l.startsWith('+') ? 'diffadd' : l.startsWith('-') ? 'diffdel' : '';
+    return c ? '<span class="' + c + '">' + esc(l) + '</span>' : esc(l) + '\n';
+  }).join('') + '</pre>';
+}
+function renderPreview(root) {
+  const items = toArr(first(root, ['patch_previews', 'patch_preview', 'previews']));
+  if (!items.length) return;
+  $('prevBox').innerHTML = items.map(p => {
+    if (typeof p === 'string') return renderDiff(p);
+    const file = p.file || p.path || p.filename || '';
+    const diff = p.diff || p.patch || p.unified_diff;
+    const orig = p.original || p.original_code || p.before;
+    const fixed = p.corrected || p.corrected_code || p.fixed_code || p.after;
+    let h = file ? '<div class="mut" style="margin-bottom:8px">File: ' + esc(file) + '</div>' : '';
+    if (diff) h += renderDiff(diff);
+    else if (orig !== undefined || fixed !== undefined)
+      h += '<div class="two"><div><h4>BEFORE</h4><pre>' + esc(orig ?? '') + '</pre></div><div><h4>AFTER</h4><pre>' + esc(fixed ?? '') + '</pre></div></div>';
+    else h += '<pre>' + esc(pretty(p)) + '</pre>';
+    return h;
+  }).join('<hr style="border-color:#1b2b47;margin:16px 0">');
+}
+
+function renderLatest(root, st, issues, analysis) {
+  const a = toArr(analysis)[0];
+  let h = '<div class="row"><span>Status</span><b>' + esc(st || 'unknown') + '</b></div>';
+  h += '<div class="row"><span>Issues detected</span><b>' + issues.length + '</b></div>';
+  if (issues[0]) {
+    const i = issues[0];
+    const desc = typeof i === 'string' ? i : (i.message || i.error || i.description || JSON.stringify(i));
+    const f = typeof i === 'object' ? (i.file || i.path || '') : '';
+    h += '<div class="row"><span>Detected issue</span><span style="text-align:right;max-width:65%">' + esc((f ? f + ': ' : '') + desc) + '</span></div>';
   }
-  area.className = "code-grid";
-  area.innerHTML = "";
-  patches.forEach((patch, index) => {
-    const card = document.createElement("div");
-    card.className = "code-card";
-    const title = document.createElement("div");
-    title.className = "code-title";
-    title.textContent = patch.file || patch.path || `Repair ${index + 1}`;
-    const before = document.createElement("div");
-    before.className = "code-content";
-    before.textContent = patch.original_code || patch.before || "Original code not supplied.";
-    const after = document.createElement("div");
-    after.className = "code-content";
-    after.textContent = patch.corrected_code || patch.after || patch.new_code || "Corrected code not supplied.";
-    const label1 = document.createElement("p");
-    label1.className = "code-title";
-    label1.textContent = "BEFORE";
-    const label2 = document.createElement("p");
-    label2.className = "code-title";
-    label2.textContent = "AFTER";
-    card.append(title, label1, before, label2, after);
-    area.appendChild(card);
-  });
-}
-
-function renderApproval(data) {
-  const area = document.getElementById("approvalArea");
-  if (!data || !(data.pending || data.requires_approval || data.approval_required)) {
-    area.innerHTML = "";
-    approvalVisible = false;
-    return;
+  if (a && typeof a === 'object') {
+    const rc = a.root_cause || a.cause, sug = a.suggested_fix || a.fix || a.explanation, sev = a.severity;
+    if (sev) h += '<div class="row"><span>Severity</span><b>' + esc(sev) + '</b></div>';
+    if (rc) h += '<div class="row"><span>Root cause</span><span style="text-align:right;max-width:65%">' + esc(rc) + '</span></div>';
+    if (sug) h += '<div class="row"><span>Suggested fix</span><span style="text-align:right;max-width:65%">' + esc(typeof sug === 'string' ? sug : JSON.stringify(sug)) + '</span></div>';
   }
-  if (approvalVisible) return;
-  approvalVisible = true;
-  area.innerHTML = `
-    <div class="approval-box">
-      <strong>⚠ Human approval required</strong>
-      <p>A repair is waiting for your decision. Review the proposed change before allowing it.</p>
-      <div class="approval-actions">
-        <button class="btn success" onclick="approvalAction('approve')">Approve repair</button>
-        <button class="btn danger" onclick="approvalAction('reject')">Reject repair</button>
-      </div>
-    </div>`;
+  const msg = first(root, ['message', 'final_message', 'summary']);
+  if (msg) h += '<div class="row"><span>Message</span><span style="text-align:right;max-width:65%">' + esc(msg) + '</span></div>';
+  $('latBox').className = ''; $('latBox').innerHTML = h;
+  $('latTag').textContent = st || '';
 }
 
-async function approvalAction(action) {
-  try {
-    await api(action === "approve" ? "/approve" : "/reject", {method:"POST"});
-    approvalVisible = false;
-    toast(action === "approve" ? "Approval submitted." : "Repair rejected.");
-    refreshAll();
-  } catch (error) { toast(error.message); }
+function renderLogs(root) {
+  const raw = first(root, ['logs', 'log', 'events', 'terminal', 'output']);
+  let lines = [];
+  if (typeof raw === 'string') lines = raw.split('\n').filter(Boolean);
+  else if (Array.isArray(raw)) lines = raw.map(x => typeof x === 'string' ? x : JSON.stringify(x));
+  $('logN').textContent = lines.length + ' events';
+  const t = $('term');
+  if (!lines.length) { t.innerHTML = '<div class="empty">No execution events reported yet.</div>'; return; }
+  const atBottom = t.scrollTop + t.clientHeight >= t.scrollHeight - 30;
+  t.textContent = lines.join('\n');
+  if (atBottom) t.scrollTop = t.scrollHeight;
+}
+
+function renderStatus(d) {
+  if (!d) return;
+  const root = d;
+  const stRaw = d.status ?? d.state ?? d.phase ?? '';
+  const st = typeof stRaw === 'string' ? stRaw : JSON.stringify(stRaw);
+  const running = d.running === true || /^(running|started|in_progress|analyzing|repairing)$/i.test(st);
+  lastRunning = running;
+
+  $('runState').textContent = running ? 'Running' : (st ? st.replace(/_/g, ' ') : 'Idle');
+  $('runDot').className = 'dot ' + (running ? 'warn' : /fail|error|reject|block/i.test(st) ? 'bad' : /repaired|success|complete|done/i.test(st) ? 'ok' : '');
+  $('runMsg').textContent = first(root, ['message']) || (running ? 'Agent is working…' : 'AutoFix AI is ready.');
+  $('progTxt').textContent = running ? 'Running' : (st || 'Idle');
+  $('progBar').style.width = running ? '60%' : (/repaired|success|complete|done|fail|reject|block|no_issues/i.test(st) ? '100%' : '0%');
+  $('bStart').disabled = running;
+
+  const issues = toArr(first(root, ['issues']));
+  const analysis = first(root, ['analysis']);
+  const repairs = toArr(first(root, ['repairs']));
+  const sandbox = first(root, ['sandbox']);
+  const filesScanned = first(root, ['files_scanned']);
+  const hasRun = st || issues.length || repairs.length || sandbox;
+
+  $('sFiles').textContent = filesScanned !== undefined ? filesScanned : (hasRun ? 'n/a' : '—');
+  $('sFilesN').textContent = filesScanned !== undefined ? 'Latest execution data' : 'Not reported by backend';
+  $('sIssues').textContent = hasRun ? issues.length : '—';
+  const applied = repairs.filter(x => x && (x.applied === true || /appl|success|repaired/i.test(String(x.status ?? x.result ?? '')))).length;
+  $('sRepairs').textContent = hasRun ? applied : '—';
+
+  const tp = parseTests(sandbox);
+  if (!sandbox) { $('sTests').textContent = '—'; $('sTestsN').textContent = 'Sandbox not run'; setHealth('sbResult', 'Not run', 'mut'); $('sbOut').textContent = 'No sandbox output yet.'; }
+  else {
+    $('sTests').textContent = tp && tp.n !== null ? tp.n : '0';
+    $('sTestsN').textContent = tp && tp.ok ? 'Confirmed by sandbox' : 'Sandbox reported no passing tests';
+    setHealth('sbResult', tp && tp.ok ? 'Passed' : 'Failed / not confirmed', tp && tp.ok ? 'ok' : 'bad');
+    $('sbOut').textContent = pretty(sandbox);
+  }
+
+  if (hasRun) renderLatest(root, st, issues, analysis);
+  renderRisk(root); renderPreview(root); renderLogs(root);
+}
+
+async function loadHistory() {
+  const r = await api('/history');
+  const box = $('histBox');
+  if (!r.ok || !r.data) { box.className = 'empty'; box.textContent = 'History unavailable.'; return; }
+  const arr = Array.isArray(r.data) ? r.data : toArr(first(r.data, ['history', 'entries', 'repairs']) ?? r.data);
+  $('histN').textContent = arr.length + ' entries';
+  if (!arr.length) { box.className = 'empty'; box.textContent = 'No repair history yet.'; return; }
+  box.className = '';
+  box.innerHTML = arr.slice().map(x => '<div class="hist"><pre>' + esc(pretty(x)) + '</pre></div>').join('');
 }
 
 async function refreshAll() {
-  try {
-    const status = await api("/status");
-    lastStatus = status;
-    setText("connectionText", "API Connected");
-    const state = String(status.status || "idle").toLowerCase();
-    const running = state === "running" || state === "processing";
-    setBusy(running);
-    if (!running && !killActive) {
-      document.getElementById("statusOrb").className = "status-orb " + (state === "idle" ? "off" : "");
-    }
-    setText("agentStatus", state.charAt(0).toUpperCase() + state.slice(1));
-    setText("agentMessage", status.message || "Agent controller is responding.");
-    if (status.mode) setText("modeTag", status.mode.toUpperCase() + " MODE");
-    renderLogs(status.logs);
-    if (status.result) renderResult(status.result);
-    if (running) {
-      document.getElementById("progressBar").style.width = "65%";
-      setText("progressLabel", "Agent working");
-    } else if (!status.result) {
-      document.getElementById("progressBar").style.width = "0%";
-      setText("progressLabel", "Idle");
-    }
-    setHealth("geminiHealth", "Configured · runtime dependent", "warn");
-  } catch (error) {
-    setText("connectionText", "API Disconnected");
-    setText("agentStatus", "Connection unavailable");
-    setText("agentMessage", error.message);
-  }
-
-  try {
-    const approval = await api("/approval");
-    renderApproval(approval);
-  } catch (_) {}
-
-  try {
-    const kill = await api("/kill-switch");
-    killActive = Boolean(kill.active);
-    setHealth("killHealth", killActive ? "ACTIVE · BLOCKING RUNS" : "INACTIVE", killActive ? "bad" : "good");
-    document.getElementById("unattendedBtn").disabled = busy || killActive;
-    document.getElementById("manualBtn").disabled = busy || killActive;
-  } catch (_) {
-    setHealth("killHealth", "Unknown", "warn");
-  }
+  const [s, h, a, k] = await Promise.all([api('/status'), api('/health'), api('/approval'), api('/kill-switch')]);
+  const up = s.ok || (s.status > 0);
+  $('apiDot').className = 'dot ' + (up ? 'ok' : 'bad');
+  $('apiTxt').textContent = up ? 'API Connected' : 'API Disconnected';
+  $('sideDot').className = 'dot ' + (up ? 'ok' : 'bad');
+  $('sideTxt').textContent = up ? 'Connected to local agent API' : 'Cannot reach local agent API';
+  renderHealth(h.ok ? h.data : null, k.ok ? k.data : null);
+  if (s.ok) renderStatus(s.data);
+  $('apprBox').textContent = a.ok && a.data ? pretty(a.data) : 'Approval status unavailable.';
 }
 
-function updateClock() {
-  setText("clock", new Date().toLocaleTimeString());
-}
-updateClock();
-setInterval(updateClock, 1000);
+setInterval(() => $('clock').textContent = new Date().toLocaleTimeString('en-GB'), 1000);
+setInterval(() => { refreshAll(); }, 3000);
+setView('overview');
 refreshAll();
-setInterval(refreshAll, 2500);
 </script>
 </body>
 </html>

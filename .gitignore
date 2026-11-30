@@ -8,4 +8,15 @@ __pycache__/
 logs/*
 !logs/.gitkeep
 demo_project/logs/
-logs/
+logs/trap.zip
+trap_extract/
+trap_pack.md
+trap_pack/
+*.bak
+*.original
+patch_health.py
+patch_dashboard.py
+break_demo.py
+
+trap.zip
+demo_project_auto_test/logs/
